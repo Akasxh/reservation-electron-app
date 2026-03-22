@@ -1,44 +1,10 @@
-# Task Board — Integration Fixes
-
-## Backlog
-
-### FIX-1: Backend Integration (branch: fix/backend-integration)
-- [ ] FIX1-1: Fix WebSocket transport layer — CORS, path, enter_room await, handler event names, error handling | files: backend/app/ws/manager.py, backend/app/ws/handlers.py, backend/app/main.py | priority: critical | depends: none
-- [ ] FIX1-2: Add dashboard stats endpoint | files: backend/app/routers/dashboard.py, backend/app/services/dashboard.py, backend/app/main.py | priority: critical | depends: none
-- [ ] FIX1-3: Fix waitlist seat endpoint to accept optional table_id | files: backend/app/routers/waitlist.py, backend/app/services/waitlist.py, backend/app/schemas/waitlist.py | priority: high | depends: none
-- [ ] FIX1-4: Add complete_reservation transition + no-show scheduler | files: backend/app/services/reservations.py, backend/app/routers/reservations.py, backend/app/main.py | priority: high | depends: none
-- [ ] FIX1-5: Fix schema validation — Field(gt=0), Literal status types, datetime typing | files: backend/app/schemas/*.py | priority: medium | depends: none
-- [ ] FIX1-6: Fix reservations service bugs — datetime.utcnow, cancel broadcast, overlap check on datetime change | files: backend/app/services/reservations.py | priority: high | depends: none
-- [ ] FIX1-7: Fix waitlist get_position query + add "left" status support | files: backend/app/services/waitlist.py, backend/app/routers/waitlist.py | priority: medium | depends: none
-- [ ] FIX1-8: Fix menu N+1 query in get_full_menu | files: backend/app/services/menu.py | priority: medium | depends: none
-- [ ] FIX1-9: Fix conftest.py teardown + add missing tests (404 paths, untested transitions, update endpoint) | files: backend/tests/** | priority: medium | depends: FIX1-1 through FIX1-8
-- [ ] FIX1-10: Verify all tests pass, lint clean, server starts | files: none (validation only) | priority: high | depends: FIX1-9
-
-### FIX-2: Desktop Integration (branch: fix/desktop-integration)
-- [ ] FIX2-1: Fix socket.ts — path to "/ws/socket.io", autoConnect false, explicit connect after handler registration | files: desktop/src/renderer/lib/socket.ts | priority: critical | depends: none
-- [ ] FIX2-2: Fix api.ts endpoint paths — split reservation updateStatus/cancel into seat+cancel, fix waitlist remove to POST, remove table_id from waitlist.seat body | files: desktop/src/renderer/lib/api.ts | priority: critical | depends: none
-- [ ] FIX2-3: Fix all store init() — add listener cleanup, return unsubscribe functions, guard against double-init | files: desktop/src/renderer/stores/tableStore.ts, orderStore.ts, reservationStore.ts, waitlistStore.ts, socketStore.ts | priority: critical | depends: none
-- [ ] FIX2-4: Fix App.tsx StoreInitializer — call cleanup on unmount | files: desktop/src/renderer/App.tsx | priority: critical | depends: FIX2-3
-- [ ] FIX2-5: Add error handling + toast system — try/catch on ALL async mutations across all pages | files: desktop/src/renderer/pages/*.tsx, desktop/src/renderer/components/Toast.tsx | priority: high | depends: none
-- [ ] FIX2-6: Fix FloorMapPage — optimistic update rollback on error | files: desktop/src/renderer/pages/FloorMapPage.tsx | priority: high | depends: FIX2-5
-- [ ] FIX2-7: Fix ReservationsPage — date filter on WS events, reservation detail actions for all statuses | files: desktop/src/renderer/pages/ReservationsPage.tsx, desktop/src/renderer/stores/reservationStore.ts | priority: medium | depends: none
-- [ ] FIX2-8: Fix WaitlistPage + OrdersPage — elapsed time refresh (setInterval), sound notification for new orders | files: desktop/src/renderer/pages/WaitlistPage.tsx, desktop/src/renderer/pages/OrdersPage.tsx | priority: medium | depends: none
-- [ ] FIX2-9: Fix DashboardPage — periodic refresh, handle missing /dashboard/stats gracefully until backend is ready | files: desktop/src/renderer/pages/DashboardPage.tsx | priority: medium | depends: none
-- [ ] FIX2-10: Verify TS compiles, Vite builds, biome lint passes | files: none (validation only) | priority: high | depends: FIX2-1 through FIX2-9
-
-### FIX-3: Web + Shared Types Integration (branch: fix/web-integration)
-- [~] FIX3-1 through FIX3-11: All claimed by fix3-web | started: 2026-03-22T11:10
-
-### Integration (Orchestrator)
-- [ ] INT-1: Merge all fix branches to main | priority: high | depends: FIX1-10, FIX2-10, FIX3-11
-- [ ] INT-2: Start backend + desktop + web, verify end-to-end flow | priority: high | depends: INT-1
-
-## In Progress
-- [x] FIX1-1 through FIX1-10: All backend integration fixes | fix1-backend | DONE
-## Review
-- [x] FIX2-1 through FIX2-10: All desktop integration fixes | fix2-desktop | DONE
-- [x] FIX3-1 through FIX3-11: All web + shared types fixes | fix3-web | DONE
+# Task Board — Integration Fixes — COMPLETE
 
 ## Done
-
-## Blocked
+- [x] FIX1-1 through FIX1-10: All backend integration fixes | fix1-backend
+- [x] FIX2-1 through FIX2-10: All desktop integration fixes | fix2-desktop
+- [x] FIX3-1 through FIX3-11: All web + shared types fixes | fix3-web
+- [x] INT-1: Merged all fix branches to main | orchestrator
+- [x] INT-2: 15-agent verification — all builds pass, 63 tests pass, all critical fixes verified
+- [x] INT-3: Final 4 fixes by orchestrator — WS leave handler, tz-aware dashboard, broadcast after commit, position query tiebreaker
+- [x] INT-4: All 63 backend tests passing after final fixes
