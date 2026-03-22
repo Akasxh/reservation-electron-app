@@ -14,9 +14,9 @@
 
 ## Review
 - [x] WS1-1 through WS1-10: Full backend API | ws1-backend | All 47 tests pass, lint clean, server starts
+- [x] WS2-1 through WS2-9: Full Electron desktop app | ws2-desktop | TS strict, Vite build, biome clean
+- [x] WS3-1 through WS3-8: Full customer web app | ws3-web | Build passes, lint clean
 
 ## Done
-- [x] WS2-1 through WS2-9: Full Electron desktop app | ws2-desktop
-- [x] WS3-1 through WS3-8: Full customer web app | ws3-web
 
 ## Blocked
