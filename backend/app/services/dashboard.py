@@ -10,7 +10,7 @@ from app.models.waitlist import WaitlistEntry
 
 async def get_stats(db: AsyncSession) -> dict:
     today = datetime.now(UTC).date()
-    today_start = datetime.combine(today, datetime.min.time())
+    today_start = datetime.combine(today, datetime.min.time(), tzinfo=UTC)
     tomorrow_start = today_start + timedelta(days=1)
 
     # Reservations today

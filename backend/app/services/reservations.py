@@ -152,23 +152,24 @@ async def cancel_reservation(db: AsyncSession, reservation_id: int) -> Reservati
             status_code=400, detail=f"Cannot cancel reservation with status '{res.status}'"
         )
     res.status = "cancelled"
+    table = None
     if res.table_id:
         table = await db.get(RestaurantTable, res.table_id)
         if table and table.status == "reserved":
             table.status = "available"
-            await db.flush()
-            await db.refresh(table)
-            await broadcast_to_room(
-                "staff",
-                "table:status",
-                {
-                    "table_id": table.id,
-                    "status": "available",
-                    "updated_at": table.updated_at.isoformat() if table.updated_at else "",
-                },
-            )
     await db.commit()
     await db.refresh(res)
+    if table and table.status == "available":
+        await db.refresh(table)
+        await broadcast_to_room(
+            "staff",
+            "table:status",
+            {
+                "table_id": table.id,
+                "status": "available",
+                "updated_at": table.updated_at.isoformat() if table.updated_at else "",
+            },
+        )
     await broadcast_to_room("staff", "reservation:update", _reservation_dict(res))
     return res
 

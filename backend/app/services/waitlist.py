@@ -117,7 +117,12 @@ async def get_position(db: AsyncSession, entry_id: int) -> dict:
         .select_from(WaitlistEntry)
         .where(
             WaitlistEntry.status == "waiting",
-            WaitlistEntry.id < entry.id,
+            WaitlistEntry.id != entry.id,
+            (WaitlistEntry.joined_at < entry.joined_at)
+            | (
+                (WaitlistEntry.joined_at == entry.joined_at)
+                & (WaitlistEntry.id < entry.id)
+            ),
         )
     )
     result = await db.execute(stmt)

@@ -24,3 +24,10 @@ async def join(sid: str, data: dict) -> None:
     room = data.get("room", "")
     if room:
         await sio.enter_room(sid, room)
+
+
+@sio.event
+async def leave(sid: str, data: dict) -> None:
+    room = data.get("room", "")
+    if room:
+        await sio.leave_room(sid, room)
