@@ -1,0 +1,9 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/checkout/page": "/checkout",
+  "/page": "/",
+  "/reservations/page": "/reservations",
+  "/menu/page": "/menu",
+  "/track/[orderId]/page": "/track/[orderId]",
+  "/track/page": "/track"
+}

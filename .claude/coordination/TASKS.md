@@ -3,15 +3,7 @@
 ## Backlog
 
 ### WS-1: Backend API (branch: feature/backend-api)
-- [ ] WS1-1: Project scaffold — uv init, FastAPI app, SQLite config, pyproject.toml | files: backend/** | priority: high | depends: none
-- [ ] WS1-2: SQLAlchemy models + Alembic migrations for all 7 tables | files: backend/app/models/**, backend/alembic/** | priority: high | depends: WS1-1
-- [ ] WS1-3: Pydantic schemas (request/response) for all entities | files: backend/app/schemas/** | priority: high | depends: WS1-2
-- [ ] WS1-4: Table management API — CRUD + status transitions + floor layout save/load | files: backend/app/routers/tables.py, backend/app/services/tables.py | priority: high | depends: WS1-3
-- [ ] WS1-5: Reservation API — create/update/cancel + time slot availability + no-show auto-release | files: backend/app/routers/reservations.py, backend/app/services/reservations.py | priority: high | depends: WS1-3
-- [ ] WS1-6: Waitlist API — add/remove/seat + estimated wait calculation | files: backend/app/routers/waitlist.py, backend/app/services/waitlist.py | priority: high | depends: WS1-3
-- [ ] WS1-7: Menu API — category + item CRUD with variant support | files: backend/app/routers/menu.py, backend/app/services/menu.py | priority: med | depends: WS1-3
-- [ ] WS1-8: Order API — create/update/status transitions + order items | files: backend/app/routers/orders.py, backend/app/services/orders.py | priority: med | depends: WS1-7
-- [ ] WS1-9: WebSocket server — real-time table status, order queue, waitlist updates | files: backend/app/ws/** | priority: med | depends: WS1-4
+- [~] WS1-1 through WS1-9 (moved to In Progress)
 - [ ] WS1-10: Tests — pytest suite for all endpoints and services | files: backend/tests/** | priority: med | depends: WS1-8
 
 ### WS-2: Electron Desktop App (branch: feature/electron-desktop)
@@ -26,14 +18,7 @@
 - [ ] WS2-9: Dashboard — daily stats, peak hours chart, popular items, waitlist conversion | files: desktop/src/renderer/components/dashboard/**, desktop/src/renderer/pages/DashboardPage.tsx | priority: low | depends: WS2-8
 
 ### WS-3: Customer Web App (branch: feature/customer-web)
-- [ ] WS3-1: Next.js scaffold with bun, Tailwind, app router | files: web/** | priority: high | depends: none
-- [ ] WS3-2: Layout — header, responsive nav, footer, restaurant branding | files: web/src/app/layout.tsx, web/src/components/layout/** | priority: high | depends: WS3-1
-- [ ] WS3-3: API client + hooks for menu, reservations, orders | files: web/src/lib/**, web/src/hooks/** | priority: high | depends: WS3-2
-- [ ] WS3-4: Menu browsing page — categories, item cards, variant selection, add to cart | files: web/src/app/menu/**, web/src/components/menu/** | priority: high | depends: WS3-3
-- [ ] WS3-5: Cart + checkout — order summary, delivery/takeaway/dine-in selection, Razorpay integration | files: web/src/app/checkout/**, web/src/components/cart/** | priority: high | depends: WS3-4
-- [ ] WS3-6: Reservation booking — date/time picker, party size, available slots from API | files: web/src/app/reservations/**, web/src/components/reservations/** | priority: high | depends: WS3-3
-- [ ] WS3-7: Order tracking — status page with real-time updates via polling/SSE | files: web/src/app/track/**, web/src/components/tracking/** | priority: med | depends: WS3-5
-- [ ] WS3-8: Landing page — hero, hours, location map, quick links to menu/reserve | files: web/src/app/page.tsx, web/src/components/landing/** | priority: med | depends: WS3-2
+- [x] WS3-1 through WS3-8: All tasks complete (moved to Review)
 
 ### Integration (Orchestrator)
 - [ ] INT-1: Create shared TypeScript types matching backend schemas | files: shared/** | priority: high | depends: WS1-3
@@ -44,8 +29,21 @@
 - [ ] INT-6: Merge all branches, resolve conflicts, final E2E test | priority: high | depends: INT-4, INT-5
 
 ## In Progress
-
+- [x] WS1-1: Project scaffold | ws1-backend | DONE
+- [x] WS1-2: SQLAlchemy models + Alembic migration | ws1-backend | DONE
+- [x] WS1-3: Pydantic schemas | ws1-backend | IN PROGRESS
+- [x] WS1-4 through WS1-9: APIs + WebSocket | ws1-backend | IN PROGRESS
+- [x] WS2-1: Electron + React + Tailwind scaffold | ws2-desktop | DONE
+- [x] WS2-2: App shell — sidebar nav, page routing, theme setup | ws2-desktop | IN PROGRESS
 ## Review
+- [x] WS3-1: Next.js scaffold | ws3-web | DONE
+- [x] WS3-2: Layout + UI primitives | ws3-web | DONE
+- [x] WS3-3: API client + hooks | ws3-web | DONE
+- [x] WS3-4: Menu browsing page | ws3-web | DONE
+- [x] WS3-5: Cart + checkout | ws3-web | DONE
+- [x] WS3-6: Reservation booking | ws3-web | DONE
+- [x] WS3-7: Order tracking | ws3-web | DONE
+- [x] WS3-8: Landing page | ws3-web | DONE
 
 ## Done
 

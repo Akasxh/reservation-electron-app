@@ -1,0 +1,67 @@
+{
+  "pages": {
+    "/_not-found/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/app/_not-found/page-52b0afbd4d0c719d.js"
+    ],
+    "/layout": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/css/c6fa4c68be365ad2.css",
+      "static/chunks/608-989cc7611f45fd47.js",
+      "static/chunks/app/layout-36db2409587fd6cd.js"
+    ],
+    "/checkout/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/608-989cc7611f45fd47.js",
+      "static/chunks/app/checkout/page-682c42daa10392e6.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/608-989cc7611f45fd47.js",
+      "static/chunks/app/page-fdc87a42fdbb5f7a.js"
+    ],
+    "/reservations/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/app/reservations/page-dade31639b937f03.js"
+    ],
+    "/menu/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/608-989cc7611f45fd47.js",
+      "static/chunks/app/menu/page-a23dc4a1925bf572.js"
+    ],
+    "/track/[orderId]/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/608-989cc7611f45fd47.js",
+      "static/chunks/963-ffd4ffb1eef3dd94.js",
+      "static/chunks/app/track/[orderId]/page-0b656345b13ee011.js"
+    ],
+    "/track/page": [
+      "static/chunks/webpack-796dc3fda6b38216.js",
+      "static/chunks/73cfcf22-fbb6626bbb2d33d3.js",
+      "static/chunks/736-311b7e486eec912f.js",
+      "static/chunks/main-app-d336b46ca68b52c1.js",
+      "static/chunks/app/track/page-369ca663d01dfd09.js"
+    ]
+  }
+}
