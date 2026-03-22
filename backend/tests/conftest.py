@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 from app.database import get_db
-from app.main import app
+from app.main import fastapi_app as app
 from app.models import Base
 
 TEST_DB_URL = "sqlite+aiosqlite://"

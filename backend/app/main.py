@@ -41,9 +41,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     await engine.dispose()
 
 
-app = FastAPI(title="Restaurant API", version="0.1.0", lifespan=lifespan)
+fastapi_app = FastAPI(title="Restaurant API", version="0.1.0", lifespan=lifespan)
 
-app.add_middleware(
+fastapi_app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
@@ -52,13 +52,16 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(tables.router)
-app.include_router(reservations.router)
-app.include_router(waitlist.router)
-app.include_router(menu.router)
-app.include_router(orders.router)
-app.include_router(dashboard.router)
+fastapi_app.include_router(tables.router)
+fastapi_app.include_router(reservations.router)
+fastapi_app.include_router(waitlist.router)
+fastapi_app.include_router(menu.router)
+fastapi_app.include_router(orders.router)
+fastapi_app.include_router(dashboard.router)
 
-# Mount Socket.IO — path "socket.io" inside the /ws mount makes effective path /ws/socket.io
-socket_app = socketio.ASGIApp(sio, socketio_path="socket.io")
-app.mount("/ws", socket_app)
+# Mount Socket.IO — wrap FastAPI app so socket.io intercepts /ws/socket.io/* requests
+# and passes everything else through to FastAPI
+combined_app = socketio.ASGIApp(sio, other_asgi_app=fastapi_app, socketio_path="/ws/socket.io")
+
+# Export as `app` so uvicorn app.main:app works
+app = combined_app
