@@ -126,3 +126,31 @@ async def test_auto_assign_table(client: AsyncClient, table: dict):
     )
     assert resp.status_code == 201
     assert resp.json()["table_id"] == table["id"]
+
+
+async def test_complete_reservation(client: AsyncClient, reservation: dict):
+    # Seat first
+    await client.post(f"/api/v1/reservations/{reservation['id']}/seat")
+    # Complete
+    resp = await client.post(f"/api/v1/reservations/{reservation['id']}/complete")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "completed"
+
+
+async def test_complete_non_seated(client: AsyncClient, reservation: dict):
+    resp = await client.post(f"/api/v1/reservations/{reservation['id']}/complete")
+    assert resp.status_code == 400
+
+
+async def test_update_reservation(client: AsyncClient, reservation: dict):
+    resp = await client.patch(
+        f"/api/v1/reservations/{reservation['id']}",
+        json={"customer_name": "Alice Updated"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["customer_name"] == "Alice Updated"
+
+
+async def test_get_nonexistent_reservation(client: AsyncClient):
+    resp = await client.get("/api/v1/reservations/99999")
+    assert resp.status_code == 404

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import and_, select
@@ -75,7 +75,8 @@ async def list_reservations(
         stmt = stmt.where(
             and_(
                 Reservation.datetime_ >= datetime.combine(day, datetime.min.time()),
-                Reservation.datetime_ < datetime.combine(day + timedelta(days=1), datetime.min.time()),
+                Reservation.datetime_
+                < datetime.combine(day + timedelta(days=1), datetime.min.time()),
             )
         )
     if status:
@@ -92,7 +93,7 @@ async def get_reservation(db: AsyncSession, reservation_id: int) -> Reservation:
 
 
 async def create_reservation(db: AsyncSession, data: ReservationCreate) -> Reservation:
-    dt = datetime.fromisoformat(data.datetime)
+    dt = data.datetime
     table_id = data.table_id
 
     if table_id:
@@ -115,9 +116,7 @@ async def create_reservation(db: AsyncSession, data: ReservationCreate) -> Reser
     db.add(reservation)
     await db.commit()
     await db.refresh(reservation)
-    await broadcast_to_room(
-        "staff", "reservation:update", _reservation_dict(reservation)
-    )
+    await broadcast_to_room("staff", "reservation:update", _reservation_dict(reservation))
     return reservation
 
 
@@ -128,12 +127,15 @@ async def update_reservation(
     updates = data.model_dump(exclude_unset=True)
 
     if "datetime" in updates:
-        updates["datetime_"] = datetime.fromisoformat(updates.pop("datetime"))
+        updates["datetime_"] = updates.pop("datetime")
 
-    if "table_id" in updates and updates["table_id"]:
+    # Check overlap when table_id, datetime, or duration changes
+    needs_overlap_check = "table_id" in updates or "datetime_" in updates or "duration_min" in updates
+    table_id_to_check = updates.get("table_id", res.table_id)
+    if needs_overlap_check and table_id_to_check:
         dt = updates.get("datetime_", res.datetime_)
         dur = updates.get("duration_min", res.duration_min)
-        await _check_overlap(db, updates["table_id"], dt, dur, exclude_id=res.id)
+        await _check_overlap(db, table_id_to_check, dt, dur, exclude_id=res.id)
 
     for key, val in updates.items():
         setattr(res, key, val)
@@ -146,12 +148,25 @@ async def update_reservation(
 async def cancel_reservation(db: AsyncSession, reservation_id: int) -> Reservation:
     res = await get_reservation(db, reservation_id)
     if res.status in ("completed", "no_show", "cancelled"):
-        raise HTTPException(status_code=400, detail=f"Cannot cancel reservation with status '{res.status}'")
+        raise HTTPException(
+            status_code=400, detail=f"Cannot cancel reservation with status '{res.status}'"
+        )
     res.status = "cancelled"
     if res.table_id:
         table = await db.get(RestaurantTable, res.table_id)
         if table and table.status == "reserved":
             table.status = "available"
+            await db.flush()
+            await db.refresh(table)
+            await broadcast_to_room(
+                "staff",
+                "table:status",
+                {
+                    "table_id": table.id,
+                    "status": "available",
+                    "updated_at": table.updated_at.isoformat() if table.updated_at else "",
+                },
+            )
     await db.commit()
     await db.refresh(res)
     await broadcast_to_room("staff", "reservation:update", _reservation_dict(res))
@@ -163,24 +178,58 @@ async def seat_reservation(db: AsyncSession, reservation_id: int) -> Reservation
     if res.status != "confirmed":
         raise HTTPException(status_code=400, detail="Can only seat confirmed reservations")
     res.status = "seated"
+    table = None
     if res.table_id:
         table = await db.get(RestaurantTable, res.table_id)
         if table:
             table.status = "seated"
-            await broadcast_to_room(
-                "staff",
-                "table:status",
-                {"table_id": table.id, "status": "seated", "updated_at": table.updated_at.isoformat() if table.updated_at else ""},
-            )
     await db.commit()
     await db.refresh(res)
+    if table:
+        await db.refresh(table)
+        await broadcast_to_room(
+            "staff",
+            "table:status",
+            {
+                "table_id": table.id,
+                "status": "seated",
+                "updated_at": table.updated_at.isoformat() if table.updated_at else "",
+            },
+        )
     await broadcast_to_room("staff", "reservation:update", _reservation_dict(res))
     return res
 
 
-async def get_available_slots(
-    db: AsyncSession, date: str, party_size: int
-) -> list[str]:
+async def complete_reservation(db: AsyncSession, reservation_id: int) -> Reservation:
+    res = await get_reservation(db, reservation_id)
+    if res.status != "seated":
+        raise HTTPException(
+            status_code=400, detail=f"Cannot complete reservation in '{res.status}' state"
+        )
+    res.status = "completed"
+    table = None
+    if res.table_id:
+        table = await db.get(RestaurantTable, res.table_id)
+        if table:
+            table.status = "available"
+    await db.commit()
+    await db.refresh(res)
+    if table:
+        await db.refresh(table)
+        await broadcast_to_room(
+            "staff",
+            "table:status",
+            {
+                "table_id": table.id,
+                "status": "available",
+                "updated_at": table.updated_at.isoformat() if table.updated_at else "",
+            },
+        )
+    await broadcast_to_room("staff", "reservation:update", _reservation_dict(res))
+    return res
+
+
+async def get_available_slots(db: AsyncSession, date: str, party_size: int) -> list[str]:
     day = datetime.fromisoformat(date).date()
     duration = settings.default_reservation_duration_min
     slots = []
@@ -194,7 +243,7 @@ async def get_available_slots(
 
 
 async def check_no_shows(db: AsyncSession) -> None:
-    cutoff = datetime.utcnow() - timedelta(minutes=settings.no_show_timeout_min)
+    cutoff = datetime.now(UTC) - timedelta(minutes=settings.no_show_timeout_min)
     stmt = select(Reservation).where(
         and_(
             Reservation.status == "confirmed",

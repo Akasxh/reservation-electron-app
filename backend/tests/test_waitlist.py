@@ -69,3 +69,38 @@ async def test_remove_already_removed(client: AsyncClient, entry: dict):
     await client.post(f"/api/v1/waitlist/{entry['id']}/remove")
     resp = await client.post(f"/api/v1/waitlist/{entry['id']}/remove")
     assert resp.status_code == 400
+
+
+async def test_leave_entry(client: AsyncClient, entry: dict):
+    resp = await client.post(f"/api/v1/waitlist/{entry['id']}/leave")
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "left"
+
+
+async def test_seat_with_table_id(client: AsyncClient, table: dict, entry: dict):
+    resp = await client.post(
+        f"/api/v1/waitlist/{entry['id']}/seat",
+        json={"table_id": table["id"]},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "seated"
+
+
+async def test_position_multiple_entries(client: AsyncClient):
+    await client.post(
+        "/api/v1/waitlist",
+        json={"customer_name": "A", "phone": "111", "party_size": 2},
+    )
+    resp2 = await client.post(
+        "/api/v1/waitlist",
+        json={"customer_name": "B", "phone": "222", "party_size": 2},
+    )
+    entry2 = resp2.json()
+    resp = await client.get(f"/api/v1/waitlist/{entry2['id']}/position")
+    assert resp.status_code == 200
+    assert resp.json()["position"] == 2
+
+
+async def test_get_nonexistent_entry(client: AsyncClient):
+    resp = await client.get("/api/v1/waitlist/99999/position")
+    assert resp.status_code == 404

@@ -96,3 +96,13 @@ async def test_layout_update(client: AsyncClient, table: dict):
     assert resp.status_code == 200
     assert resp.json()[0]["x_pos"] == 100
     assert resp.json()[0]["y_pos"] == 200
+
+
+async def test_get_nonexistent_table(client: AsyncClient):
+    resp = await client.patch("/api/v1/tables/99999/status", json={"status": "reserved"})
+    assert resp.status_code == 404
+
+
+async def test_update_nonexistent_table(client: AsyncClient):
+    resp = await client.patch("/api/v1/tables/99999", json={"name": "ghost"})
+    assert resp.status_code == 404

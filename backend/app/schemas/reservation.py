@@ -10,9 +10,9 @@ class ReservationCreate(BaseModel):
     table_id: int | None = None
     customer_name: str
     phone: str
-    party_size: int
-    datetime: str  # ISO 8601
-    duration_min: int = 90
+    party_size: int = Field(gt=0)
+    datetime: dt.datetime
+    duration_min: int = Field(gt=0, default=90)
     notes: str | None = None
 
 
@@ -20,9 +20,9 @@ class ReservationUpdate(BaseModel):
     table_id: int | None = None
     customer_name: str | None = None
     phone: str | None = None
-    party_size: int | None = None
-    datetime: str | None = None
-    duration_min: int | None = None
+    party_size: int | None = Field(None, gt=0)
+    datetime: dt.datetime | None = None
+    duration_min: int | None = Field(None, gt=0)
     notes: str | None = None
 
 
@@ -36,6 +36,6 @@ class ReservationResponse(BaseModel):
     party_size: int
     datetime: dt.datetime = Field(validation_alias="datetime_")
     duration_min: int
-    status: str
+    status: ReservationStatus
     notes: str | None
     created_at: dt.datetime

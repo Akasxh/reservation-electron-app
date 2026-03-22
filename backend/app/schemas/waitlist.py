@@ -1,12 +1,19 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+WaitlistStatus = Literal["waiting", "seated", "left", "cancelled"]
 
 
 class WaitlistAdd(BaseModel):
     customer_name: str
     phone: str
-    party_size: int
+    party_size: int = Field(gt=0)
+
+
+class WaitlistSeatRequest(BaseModel):
+    table_id: int | None = None
 
 
 class WaitlistResponse(BaseModel):
@@ -18,7 +25,7 @@ class WaitlistResponse(BaseModel):
     party_size: int
     joined_at: datetime
     estimated_wait_min: int | None
-    status: str
+    status: WaitlistStatus
     seated_at: datetime | None
 
 

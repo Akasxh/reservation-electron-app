@@ -38,25 +38,35 @@ async def get_entry(db: AsyncSession, entry_id: int) -> WaitlistEntry:
     return entry
 
 
-async def seat_entry(db: AsyncSession, entry_id: int) -> WaitlistEntry:
+async def seat_entry(
+    db: AsyncSession, entry_id: int, *, table_id: int | None = None
+) -> WaitlistEntry:
     entry = await get_entry(db, entry_id)
     if entry.status != "waiting":
         raise HTTPException(status_code=400, detail="Entry is not in waiting status")
 
-    # Find smallest available table that fits
-    stmt = (
-        select(RestaurantTable)
-        .where(
-            RestaurantTable.capacity >= entry.party_size,
-            RestaurantTable.status == "available",
+    if table_id:
+        # Use specific table
+        table = await db.get(RestaurantTable, table_id)
+        if not table:
+            raise HTTPException(status_code=404, detail="Table not found")
+        if table.status != "available":
+            raise HTTPException(status_code=409, detail="Table is not available")
+    else:
+        # Auto-assign smallest fitting table
+        stmt = (
+            select(RestaurantTable)
+            .where(
+                RestaurantTable.capacity >= entry.party_size,
+                RestaurantTable.status == "available",
+            )
+            .order_by(RestaurantTable.capacity)
+            .limit(1)
         )
-        .order_by(RestaurantTable.capacity)
-        .limit(1)
-    )
-    result = await db.execute(stmt)
-    table = result.scalars().first()
-    if not table:
-        raise HTTPException(status_code=409, detail="No available table fits this party")
+        result = await db.execute(stmt)
+        table = result.scalars().first()
+        if not table:
+            raise HTTPException(status_code=409, detail="No available table fits this party")
 
     table.status = "seated"
     entry.status = "seated"
@@ -86,6 +96,17 @@ async def remove_entry(db: AsyncSession, entry_id: int) -> WaitlistEntry:
     return entry
 
 
+async def leave_entry(db: AsyncSession, entry_id: int) -> WaitlistEntry:
+    entry = await get_entry(db, entry_id)
+    if entry.status != "waiting":
+        raise HTTPException(status_code=400, detail="Entry is not in waiting status")
+    entry.status = "left"
+    await db.commit()
+    await db.refresh(entry)
+    await _broadcast_update("removed", entry)
+    return entry
+
+
 async def get_position(db: AsyncSession, entry_id: int) -> dict:
     entry = await get_entry(db, entry_id)
     if entry.status != "waiting":
@@ -96,7 +117,6 @@ async def get_position(db: AsyncSession, entry_id: int) -> dict:
         .select_from(WaitlistEntry)
         .where(
             WaitlistEntry.status == "waiting",
-            WaitlistEntry.party_size <= entry.party_size,
             WaitlistEntry.id < entry.id,
         )
     )

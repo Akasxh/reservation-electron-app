@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemVariant(BaseModel):
@@ -31,7 +31,7 @@ class MenuItemCreate(BaseModel):
     category_id: int
     name: str
     description: str | None = None
-    price: int
+    price: int = Field(ge=0)
     image_url: str | None = None
     is_available: bool = True
     variants: list[MenuItemVariant] = []
@@ -41,7 +41,7 @@ class MenuItemUpdate(BaseModel):
     category_id: int | None = None
     name: str | None = None
     description: str | None = None
-    price: int | None = None
+    price: int | None = Field(None, ge=0)
     image_url: str | None = None
     is_available: bool | None = None
     variants: list[MenuItemVariant] | None = None

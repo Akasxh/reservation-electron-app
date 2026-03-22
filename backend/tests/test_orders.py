@@ -167,3 +167,40 @@ async def test_get_order(client: AsyncClient, order: dict):
     resp = await client.get(f"/api/v1/orders/{order['id']}")
     assert resp.status_code == 200
     assert resp.json()["id"] == order["id"]
+
+
+async def test_reject_order(client: AsyncClient, order: dict):
+    resp = await client.patch(
+        f"/api/v1/orders/{order['id']}/status", json={"status": "rejected"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "rejected"
+
+
+async def test_picked_up_transition(client: AsyncClient, order: dict):
+    oid = order["id"]
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "accepted"})
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "preparing"})
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "ready"})
+    resp = await client.patch(
+        f"/api/v1/orders/{oid}/status", json={"status": "picked_up"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "picked_up"
+
+
+async def test_delivered_transition(client: AsyncClient, order: dict):
+    oid = order["id"]
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "accepted"})
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "preparing"})
+    await client.patch(f"/api/v1/orders/{oid}/status", json={"status": "ready"})
+    resp = await client.patch(
+        f"/api/v1/orders/{oid}/status", json={"status": "delivered"}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "delivered"
+
+
+async def test_get_nonexistent_order(client: AsyncClient):
+    resp = await client.get("/api/v1/orders/99999")
+    assert resp.status_code == 404

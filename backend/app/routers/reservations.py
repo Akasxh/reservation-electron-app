@@ -60,3 +60,10 @@ async def seat_reservation(
     reservation_id: int, db: AsyncSession = Depends(get_db)
 ):
     return await svc.seat_reservation(db, reservation_id)
+
+
+@router.post("/{reservation_id}/complete", response_model=ReservationResponse)
+async def complete_reservation(
+    reservation_id: int, db: AsyncSession = Depends(get_db)
+):
+    return await svc.complete_reservation(db, reservation_id)

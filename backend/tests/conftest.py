@@ -28,7 +28,6 @@ async def setup_db():
     yield
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
 
 
 async def override_get_db() -> AsyncSession:  # type: ignore[misc]

@@ -1,13 +1,15 @@
+import logging
+
 from app.ws.manager import sio
 
+logger = logging.getLogger(__name__)
 
-@sio.event
-async def table_update_status(sid: str, data: dict) -> None:
-    # Handled via REST API primarily; WS handler is for direct staff floor-map clicks
-    # Import here to avoid circular imports
+
+@sio.on("table:update_status")
+async def handle_table_update_status(sid: str, data: dict) -> None:
     from app.database import async_session_factory
     from app.schemas.table import TableStatusUpdate
-    from app.services.tables import get_table, update_status
+    from app.services.tables import update_status
 
     table_id = data.get("table_id")
     status = data.get("status")
@@ -16,14 +18,14 @@ async def table_update_status(sid: str, data: dict) -> None:
 
     async with async_session_factory() as db:
         try:
-            await get_table(db, table_id)
             await update_status(db, table_id, TableStatusUpdate(status=status))
-        except Exception:
-            pass
+        except Exception as e:
+            logger.exception("WS table:update_status failed")
+            await sio.emit("error", {"message": str(e)}, to=sid)
 
 
-@sio.event
-async def order_update_status(sid: str, data: dict) -> None:
+@sio.on("order:update_status")
+async def handle_order_update_status(sid: str, data: dict) -> None:
     from app.database import async_session_factory
     from app.schemas.order import OrderStatusUpdate
     from app.services.orders import update_order_status
@@ -36,5 +38,6 @@ async def order_update_status(sid: str, data: dict) -> None:
     async with async_session_factory() as db:
         try:
             await update_order_status(db, order_id, OrderStatusUpdate(status=status))
-        except Exception:
-            pass
+        except Exception as e:
+            logger.exception("WS order:update_status failed")
+            await sio.emit("error", {"message": str(e)}, to=sid)

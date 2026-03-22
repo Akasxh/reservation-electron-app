@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 OrderType = Literal["dine_in", "takeaway", "delivery"]
 OrderStatus = Literal[
@@ -14,7 +14,7 @@ PaymentStatus = Literal["pending", "paid", "failed", "refunded"]
 class OrderItemCreate(BaseModel):
     menu_item_id: int
     variant_selected: str | None = None
-    qty: int
+    qty: int = Field(gt=0)
 
 
 class OrderCreate(BaseModel):
@@ -46,14 +46,14 @@ class OrderResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    type: str
+    type: OrderType
     table_id: int | None
     customer_name: str
     phone: str
     address: str | None
-    status: str
+    status: OrderStatus
     total: int
-    payment_status: str
+    payment_status: PaymentStatus
     payment_id: str | None
     created_at: datetime
     updated_at: datetime

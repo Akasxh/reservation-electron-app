@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 TableZone = Literal["indoor", "outdoor", "patio", "private", "bar"]
 TableStatus = Literal["available", "reserved", "seated", "occupied", "billing", "cleanup"]
@@ -9,15 +9,15 @@ TableStatus = Literal["available", "reserved", "seated", "occupied", "billing", 
 
 class TableCreate(BaseModel):
     name: str
-    capacity: int
+    capacity: int = Field(gt=0)
     zone: TableZone
-    x_pos: int = 0
-    y_pos: int = 0
+    x_pos: int = Field(ge=0, default=0)
+    y_pos: int = Field(ge=0, default=0)
 
 
 class TableUpdate(BaseModel):
     name: str | None = None
-    capacity: int | None = None
+    capacity: int | None = Field(None, gt=0)
     zone: TableZone | None = None
 
 
@@ -41,8 +41,8 @@ class TableResponse(BaseModel):
     id: int
     name: str
     capacity: int
-    zone: str
+    zone: TableZone
     x_pos: int
     y_pos: int
-    status: str
+    status: TableStatus
     updated_at: datetime

@@ -101,23 +101,30 @@ async def delete_item(db: AsyncSession, item_id: int) -> MenuItem:
 
 
 async def get_full_menu(db: AsyncSession) -> list[FullMenuCategory]:
-    categories = await list_categories(db)
-    result = []
-    for cat in categories:
-        if not cat.is_active:
-            continue
-        items_stmt = select(MenuItem).where(
-            MenuItem.category_id == cat.id, MenuItem.is_available.is_(True)
+    # 2 queries instead of N+1
+    cat_stmt = (
+        select(MenuCategory)
+        .where(MenuCategory.is_active.is_(True))
+        .order_by(MenuCategory.sort_order)
+    )
+    cats = (await db.execute(cat_stmt)).scalars().all()
+
+    item_stmt = select(MenuItem).where(MenuItem.is_available.is_(True))
+    items = (await db.execute(item_stmt)).scalars().all()
+
+    items_by_cat: dict[int, list[MenuItemResponse]] = {}
+    for item in items:
+        items_by_cat.setdefault(item.category_id, []).append(
+            MenuItemResponse.model_validate(item)
         )
-        items_result = await db.execute(items_stmt)
-        items = [MenuItemResponse.model_validate(i) for i in items_result.scalars().all()]
-        result.append(
-            FullMenuCategory(
-                id=cat.id,
-                name=cat.name,
-                sort_order=cat.sort_order,
-                is_active=cat.is_active,
-                items=items,
-            )
+
+    return [
+        FullMenuCategory(
+            id=cat.id,
+            name=cat.name,
+            sort_order=cat.sort_order,
+            is_active=cat.is_active,
+            items=items_by_cat.get(cat.id, []),
         )
-    return result
+        for cat in cats
+    ]

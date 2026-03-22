@@ -23,7 +23,12 @@ from app.schemas.table import (
     TableStatusUpdate,
     TableUpdate,
 )
-from app.schemas.waitlist import WaitlistAdd, WaitlistPositionResponse, WaitlistResponse
+from app.schemas.waitlist import (
+    WaitlistAdd,
+    WaitlistPositionResponse,
+    WaitlistResponse,
+    WaitlistSeatRequest,
+)
 
 __all__ = [
     "CategoryCreate",
@@ -50,4 +55,5 @@ __all__ = [
     "WaitlistAdd",
     "WaitlistPositionResponse",
     "WaitlistResponse",
+    "WaitlistSeatRequest",
 ]
