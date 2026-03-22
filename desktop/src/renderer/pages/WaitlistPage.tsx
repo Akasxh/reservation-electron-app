@@ -1,3 +1,4 @@
+import { useToastStore } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { useTableStore } from "@/stores/tableStore";
 import { useWaitlistStore } from "@/stores/waitlistStore";
@@ -11,6 +12,7 @@ function minutesSince(isoDate: string): number {
 
 function AddToWaitlistDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const fetchWaitlist = useWaitlistStore((s) => s.fetch);
+	const addToast = useToastStore((s) => s.addToast);
 	const [form, setForm] = useState<AddToWaitlistRequest>({
 		customer_name: "",
 		phone: "",
@@ -21,10 +23,15 @@ function AddToWaitlistDialog({ open, onClose }: { open: boolean; onClose: () => 
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		await api.waitlist.add(form);
-		await fetchWaitlist();
-		setForm({ customer_name: "", phone: "", party_size: 2 });
-		onClose();
+		try {
+			await api.waitlist.add(form);
+			await fetchWaitlist();
+			setForm({ customer_name: "", phone: "", party_size: 2 });
+			addToast("Added to waitlist", "success");
+			onClose();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to add to waitlist", "error");
+		}
 	};
 
 	return (
@@ -79,6 +86,7 @@ function SeatDialog({ entry, onClose }: { entry: WaitlistEntry; onClose: () => v
 	const tables = useTableStore((s) => s.tables);
 	const fetchWaitlist = useWaitlistStore((s) => s.fetch);
 	const fetchTables = useTableStore((s) => s.fetch);
+	const addToast = useToastStore((s) => s.addToast);
 
 	const availableTables = useMemo(
 		() => tables.filter((t) => t.status === "available" && t.capacity >= entry.party_size),
@@ -86,9 +94,14 @@ function SeatDialog({ entry, onClose }: { entry: WaitlistEntry; onClose: () => v
 	);
 
 	const handleSeat = async (tableId: number) => {
-		await api.waitlist.seat(entry.id, tableId);
-		await Promise.all([fetchWaitlist(), fetchTables()]);
-		onClose();
+		try {
+			await api.waitlist.seat(entry.id, tableId);
+			await Promise.all([fetchWaitlist(), fetchTables()]);
+			addToast(`${entry.customer_name} seated`, "success");
+			onClose();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to seat", "error");
+		}
 	};
 
 	return (
@@ -130,13 +143,15 @@ function WaitlistCard({
 	position,
 	onSeat,
 	onRemove,
+	tick,
 }: {
 	entry: WaitlistEntry;
 	position: number;
 	onSeat: () => void;
 	onRemove: () => void;
+	tick: number;
 }) {
-	const waitMin = minutesSince(entry.joined_at);
+	const waitMin = minutesSince(entry.joined_at) + tick * 0; // tick forces re-render
 
 	return (
 		<div className="bg-white rounded-xl border p-4 flex items-center gap-4">
@@ -181,13 +196,20 @@ function WaitlistCard({
 export function WaitlistPage() {
 	const { entries, fetch: fetchWaitlist } = useWaitlistStore();
 	const { fetch: fetchTables } = useTableStore();
+	const addToast = useToastStore((s) => s.addToast);
 	const [addOpen, setAddOpen] = useState(false);
 	const [seatEntry, setSeatEntry] = useState<WaitlistEntry | null>(null);
+	const [tick, setTick] = useState(0);
 
 	useEffect(() => {
 		fetchWaitlist();
 		fetchTables();
 	}, [fetchWaitlist, fetchTables]);
+
+	useEffect(() => {
+		const interval = setInterval(() => setTick((t) => t + 1), 60_000);
+		return () => clearInterval(interval);
+	}, []);
 
 	const waitingEntries = useMemo(
 		() =>
@@ -198,8 +220,13 @@ export function WaitlistPage() {
 	);
 
 	const handleRemove = async (id: number) => {
-		await api.waitlist.remove(id);
-		await fetchWaitlist();
+		try {
+			await api.waitlist.remove(id);
+			await fetchWaitlist();
+			addToast("Removed from waitlist", "success");
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to remove", "error");
+		}
 	};
 
 	return (
@@ -234,6 +261,7 @@ export function WaitlistPage() {
 							position={i + 1}
 							onSeat={() => setSeatEntry(entry)}
 							onRemove={() => handleRemove(entry.id)}
+							tick={tick}
 						/>
 					))
 				)}

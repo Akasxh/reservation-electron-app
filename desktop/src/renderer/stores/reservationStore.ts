@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { socket } from "@/lib/socket";
+import { getSocket } from "@/lib/socket";
 import type { Reservation } from "@shared/types";
 import { create } from "zustand";
 
@@ -10,7 +10,7 @@ interface ReservationState {
 	error: string | null;
 	fetch: (date?: string) => Promise<void>;
 	setSelectedDate: (date: string) => void;
-	init: () => void;
+	init: () => () => void;
 }
 
 function todayISO(): string {
@@ -40,16 +40,22 @@ export const useReservationStore = create<ReservationState>((set, get) => ({
 	},
 
 	init: () => {
-		socket.on("reservation:update", (data: { reservation: Reservation }) => {
-			set((state) => {
-				const idx = state.reservations.findIndex((r) => r.id === data.reservation.id);
-				if (idx >= 0) {
-					const updated = [...state.reservations];
-					updated[idx] = data.reservation;
-					return { reservations: updated };
-				}
-				return { reservations: [...state.reservations, data.reservation] };
-			});
-		});
+		const socket = getSocket();
+		const handleReservationUpdate = (data: { reservation: Reservation }) => {
+			const selectedDate = get().selectedDate;
+			const resDate = data.reservation.datetime.slice(0, 10);
+			if (resDate !== selectedDate) return;
+
+			set((state) => ({
+				reservations: state.reservations.some((r) => r.id === data.reservation.id)
+					? state.reservations.map((r) => (r.id === data.reservation.id ? data.reservation : r))
+					: [...state.reservations, data.reservation],
+			}));
+		};
+		socket.on("reservation:update", handleReservationUpdate);
+		get().fetch();
+		return () => {
+			socket.off("reservation:update", handleReservationUpdate);
+		};
 	},
 }));

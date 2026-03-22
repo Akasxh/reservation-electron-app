@@ -35,8 +35,8 @@
 
 ## In Progress
 - [x] FIX1-1 through FIX1-10: All backend integration fixes | fix1-backend | DONE
-- [x] FIX2-1 through FIX2-10: All desktop integration fixes | fix2-desktop | 2026-03-22T11:10:00
 ## Review
+- [x] FIX2-1 through FIX2-10: All desktop integration fixes | fix2-desktop | DONE
 - [x] FIX3-1 through FIX3-11: All web + shared types fixes | fix3-web | DONE
 
 ## Done

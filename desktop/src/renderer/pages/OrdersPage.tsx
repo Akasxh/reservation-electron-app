@@ -1,3 +1,4 @@
+import { useToastStore } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { useOrderStore } from "@/stores/orderStore";
 import type { Order, OrderStatus, OrderType } from "@shared/types";
@@ -32,9 +33,13 @@ function minutesSince(iso: string): number {
 	return Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
 }
 
-function OrderCard({ order, onSelect }: { order: Order; onSelect: () => void }) {
+function OrderCard({
+	order,
+	onSelect,
+	tick,
+}: { order: Order; onSelect: () => void; tick: number }) {
 	const Icon = TYPE_ICONS[order.type];
-	const age = minutesSince(order.created_at);
+	const age = minutesSince(order.created_at) + tick * 0;
 
 	return (
 		<div
@@ -67,12 +72,26 @@ function OrderDetailPanel({
 	order,
 	onClose,
 	onRefresh,
-}: { order: Order; onClose: () => void; onRefresh: () => void }) {
+}: {
+	order: Order;
+	onClose: () => void;
+	onRefresh: () => void;
+}) {
 	const actions = STATUS_ACTIONS[order.status];
+	const addToast = useToastStore((s) => s.addToast);
 
 	const handleAction = async (nextStatus: OrderStatus) => {
-		await api.orders.updateStatus(order.id, nextStatus);
-		onRefresh();
+		try {
+			if (nextStatus === "rejected" || nextStatus === "cancelled") {
+				await api.orders.cancel(order.id);
+			} else {
+				await api.orders.updateStatus(order.id, nextStatus);
+			}
+			addToast(`Order #${order.id} → ${nextStatus}`, "success");
+			onRefresh();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Status update failed", "error");
+		}
 	};
 
 	return (
@@ -153,10 +172,16 @@ export function OrdersPage() {
 	const { orders, fetch: fetchOrders } = useOrderStore();
 	const [filter, setFilter] = useState<FilterType>("all");
 	const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+	const [tick, setTick] = useState(0);
 
 	useEffect(() => {
 		fetchOrders();
 	}, [fetchOrders]);
+
+	useEffect(() => {
+		const interval = setInterval(() => setTick((t) => t + 1), 60_000);
+		return () => clearInterval(interval);
+	}, []);
 
 	const filteredOrders = useMemo(
 		() => (filter === "all" ? orders : orders.filter((o) => o.type === filter)),
@@ -212,7 +237,12 @@ export function OrdersPage() {
 						</div>
 						<div className="space-y-2">
 							{col.orders.map((order) => (
-								<OrderCard key={order.id} order={order} onSelect={() => setSelectedOrder(order)} />
+								<OrderCard
+									key={order.id}
+									order={order}
+									onSelect={() => setSelectedOrder(order)}
+									tick={tick}
+								/>
 							))}
 						</div>
 					</div>

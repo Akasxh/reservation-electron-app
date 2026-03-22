@@ -8,7 +8,6 @@ import type {
 	Order,
 	OrderStatus,
 	Reservation,
-	ReservationStatus,
 	Table,
 	TableStatus,
 	UpdateTableLayoutRequest,
@@ -60,16 +59,19 @@ export const api = {
 				method: "POST",
 				body: JSON.stringify(data),
 			}),
-		updateStatus: (id: number, status: ReservationStatus) =>
-			request<Reservation>(`/reservations/${id}/status`, {
+		update: (id: number, data: Partial<Reservation>) =>
+			request<Reservation>(`/reservations/${id}`, {
 				method: "PATCH",
-				body: JSON.stringify({ status }),
+				body: JSON.stringify(data),
 			}),
-		cancel: (id: number) =>
-			request<Reservation>(`/reservations/${id}/status`, {
-				method: "PATCH",
-				body: JSON.stringify({ status: "cancelled" }),
-			}),
+		cancel: (id: number) => request<Reservation>(`/reservations/${id}/cancel`, { method: "POST" }),
+		seat: (id: number) => request<Reservation>(`/reservations/${id}/seat`, { method: "POST" }),
+		complete: (id: number) =>
+			request<Reservation>(`/reservations/${id}/complete`, { method: "POST" }),
+		availableSlots: (date: string, partySize: number) =>
+			request<{ slots: string[] }>(
+				`/reservations/available-slots?date=${date}&party_size=${partySize}`,
+			),
 	},
 	waitlist: {
 		list: () => request<WaitlistEntry[]>("/waitlist"),
@@ -78,12 +80,15 @@ export const api = {
 				method: "POST",
 				body: JSON.stringify(data),
 			}),
-		seat: (id: number, tableId: number) =>
+		seat: (id: number, tableId?: number) =>
 			request<WaitlistEntry>(`/waitlist/${id}/seat`, {
 				method: "POST",
-				body: JSON.stringify({ table_id: tableId }),
+				body: tableId ? JSON.stringify({ table_id: tableId }) : undefined,
 			}),
-		remove: (id: number) => request<void>(`/waitlist/${id}`, { method: "DELETE" }),
+		remove: (id: number) => request<WaitlistEntry>(`/waitlist/${id}/remove`, { method: "POST" }),
+		leave: (id: number) => request<WaitlistEntry>(`/waitlist/${id}/leave`, { method: "POST" }),
+		position: (id: number) =>
+			request<{ position: number; estimated_wait_min: number }>(`/waitlist/${id}/position`),
 	},
 	menu: {
 		categories: () => request<MenuCategory[]>("/menu/categories"),
@@ -114,6 +119,7 @@ export const api = {
 	},
 	orders: {
 		list: (status?: OrderStatus) => request<Order[]>(`/orders${status ? `?status=${status}` : ""}`),
+		get: (id: number) => request<Order>(`/orders/${id}`),
 		create: (data: CreateOrderRequest) =>
 			request<Order>("/orders", { method: "POST", body: JSON.stringify(data) }),
 		updateStatus: (id: number, status: OrderStatus) =>
@@ -121,6 +127,7 @@ export const api = {
 				method: "PATCH",
 				body: JSON.stringify({ status }),
 			}),
+		cancel: (id: number) => request<Order>(`/orders/${id}/cancel`, { method: "POST" }),
 	},
 	dashboard: {
 		stats: () =>

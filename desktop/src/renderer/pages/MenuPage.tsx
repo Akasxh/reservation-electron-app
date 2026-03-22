@@ -1,3 +1,4 @@
+import { useToastStore } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { useMenuStore } from "@/stores/menuStore";
 import type { MenuCategory, MenuItem, MenuItemVariant } from "@shared/types";
@@ -7,7 +8,10 @@ import { useEffect, useState } from "react";
 function VariantEditor({
 	variants,
 	onChange,
-}: { variants: MenuItemVariant[]; onChange: (v: MenuItemVariant[]) => void }) {
+}: {
+	variants: MenuItemVariant[];
+	onChange: (v: MenuItemVariant[]) => void;
+}) {
 	const addVariant = () => {
 		onChange([...variants, { name: "", price_delta: 0 }]);
 	};
@@ -47,7 +51,7 @@ function VariantEditor({
 							type="number"
 							value={v.price_delta}
 							onChange={(e) => updateVariant(i, "price_delta", Number(e.target.value))}
-							placeholder="±Price"
+							placeholder="+-Price"
 							className="w-20 border rounded px-2 py-1 text-sm"
 						/>
 						<button
@@ -75,6 +79,7 @@ function MenuItemEditor({
 	onClose: () => void;
 	onSave: () => void;
 }) {
+	const addToast = useToastStore((s) => s.addToast);
 	const [form, setForm] = useState({
 		name: item?.name ?? "",
 		description: item?.description ?? "",
@@ -87,13 +92,18 @@ function MenuItemEditor({
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (item?.id) {
-			await api.menu.updateItem(item.id, form);
-		} else {
-			await api.menu.createItem(form as Omit<MenuItem, "id">);
+		try {
+			if (item?.id) {
+				await api.menu.updateItem(item.id, form);
+			} else {
+				await api.menu.createItem(form as Omit<MenuItem, "id">);
+			}
+			addToast(item?.id ? "Item updated" : "Item created", "success");
+			onSave();
+			onClose();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to save item", "error");
 		}
-		onSave();
-		onClose();
 	};
 
 	return (
@@ -137,7 +147,12 @@ function MenuItemEditor({
 						<label className="text-xs text-gray-500">Category</label>
 						<select
 							value={form.category_id}
-							onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}
+							onChange={(e) =>
+								setForm({
+									...form,
+									category_id: Number(e.target.value),
+								})
+							}
 							className="w-full border rounded-lg px-3 py-2 text-sm"
 						>
 							{categories.map((c) => (
@@ -243,6 +258,7 @@ function MenuItemCard({
 export function MenuPage() {
 	const { categories, items, selectedCategoryId, fetchCategories, fetchItems, selectCategory } =
 		useMenuStore();
+	const addToast = useToastStore((s) => s.addToast);
 	const [editItem, setEditItem] = useState<Partial<MenuItem> | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [search, setSearch] = useState("");
@@ -257,13 +273,24 @@ export function MenuPage() {
 		: items;
 
 	const handleDelete = async (id: number) => {
-		await api.menu.deleteItem(id);
-		await fetchItems(selectedCategoryId ?? undefined);
+		try {
+			await api.menu.deleteItem(id);
+			await fetchItems(selectedCategoryId ?? undefined);
+			addToast("Item deleted", "success");
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to delete", "error");
+		}
 	};
 
 	const handleToggle = async (item: MenuItem) => {
-		await api.menu.updateItem(item.id, { is_available: !item.is_available });
-		await fetchItems(selectedCategoryId ?? undefined);
+		try {
+			await api.menu.updateItem(item.id, {
+				is_available: !item.is_available,
+			});
+			await fetchItems(selectedCategoryId ?? undefined);
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to toggle", "error");
+		}
 	};
 
 	return (
@@ -282,7 +309,6 @@ export function MenuPage() {
 				</button>
 			</div>
 
-			{/* Category tabs */}
 			<div className="flex gap-1 mb-4 overflow-x-auto pb-1">
 				<button
 					type="button"
@@ -311,7 +337,6 @@ export function MenuPage() {
 				))}
 			</div>
 
-			{/* Search */}
 			<input
 				value={search}
 				onChange={(e) => setSearch(e.target.value)}
@@ -319,7 +344,6 @@ export function MenuPage() {
 				className="border rounded-lg px-3 py-2 text-sm mb-4 w-64"
 			/>
 
-			{/* Items grid */}
 			<div className="flex-1 overflow-auto">
 				<div className="grid grid-cols-3 gap-3">
 					{filteredItems.map((item) => (
