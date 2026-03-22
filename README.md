@@ -24,20 +24,31 @@ Built from scratch in ~1 hour using multi-agent AI collaboration (15 parallel Cl
 
 ## Architecture
 
-```
-┌─────────────────┐     ┌─────────────────┐
-│   Customer Web   │     │  Staff Desktop   │
-│   Next.js 15     │     │  Electron + React│
-│   Port 3000      │     │  Vite + React 19 │
-└────────┬─────────┘     └────────┬─────────┘
-         │  REST + Socket.IO      │
-         └──────────┬─────────────┘
-                    │
-           ┌────────▼────────┐
-           │  FastAPI Backend │
-           │  Port 8000       │
-           │  SQLite + Socket.IO
-           └──────────────────┘
+```mermaid
+graph TB
+    subgraph Clients
+        Web["<b>Customer Web App</b><br/>Next.js 15 · React 19<br/>Tailwind 4<br/><i>:3000</i>"]
+        Desktop["<b>Staff Desktop App</b><br/>Electron · React 19<br/>Zustand · react-konva<br/><i>Vite</i>"]
+    end
+
+    subgraph Backend
+        API["<b>FastAPI</b><br/>REST API · /api/v1<br/>Pydantic v2<br/><i>:8000</i>"]
+        WS["<b>Socket.IO</b><br/>Real-time events<br/>/ws"]
+        DB[("SQLite<br/>SQLAlchemy<br/>Alembic")]
+    end
+
+    Web -- "REST" --> API
+    Web -. "Socket.IO" .-> WS
+    Desktop -- "REST" --> API
+    Desktop -. "Socket.IO" .-> WS
+    API --> DB
+    WS --> DB
+
+    style Web fill:#0f172a,stroke:#38bdf8,color:#e2e8f0
+    style Desktop fill:#0f172a,stroke:#a78bfa,color:#e2e8f0
+    style API fill:#1e293b,stroke:#34d399,color:#e2e8f0
+    style WS fill:#1e293b,stroke:#fbbf24,color:#e2e8f0
+    style DB fill:#1e293b,stroke:#fb923c,color:#e2e8f0
 ```
 
 | Layer | Stack |
