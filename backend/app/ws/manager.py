@@ -1,0 +1,24 @@
+import socketio
+
+sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins=[])
+
+
+async def broadcast_to_room(room: str, event: str, data: dict) -> None:
+    await sio.emit(event, data, room=room)
+
+
+@sio.event
+async def connect(sid: str, environ: dict) -> None:
+    pass
+
+
+@sio.event
+async def disconnect(sid: str) -> None:
+    pass
+
+
+@sio.event
+async def join(sid: str, data: dict) -> None:
+    room = data.get("room", "")
+    if room:
+        sio.enter_room(sid, room)
