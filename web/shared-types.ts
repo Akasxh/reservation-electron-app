@@ -12,6 +12,7 @@ export type {
 	Reservation,
 	WaitlistEntry,
 	MenuCategory,
+	FullMenuCategory,
 	MenuItemVariant,
 	MenuItem,
 	Order,
@@ -25,6 +26,7 @@ export type {
 	WSEvent,
 	TableStatusEvent,
 	OrderUpdateEvent,
+	WaitlistPositionResponse,
 	WaitlistUpdateEvent,
 	NewOrderEvent,
 } from "../shared/types";

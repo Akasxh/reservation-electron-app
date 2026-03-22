@@ -74,11 +74,24 @@ export interface WaitlistEntry {
   seated_at: string | null;
 }
 
+export interface WaitlistPositionResponse {
+  position: number;
+  estimated_wait_min: number;
+}
+
 export interface MenuCategory {
   id: number;
   name: string;
   sort_order: number;
   is_active: boolean;
+}
+
+export interface FullMenuCategory {
+  id: number;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+  items: MenuItem[];
 }
 
 export interface MenuItemVariant {
@@ -129,8 +142,8 @@ export interface CreateTableRequest {
   name: string;
   capacity: number;
   zone: TableZone;
-  x_pos: number;
-  y_pos: number;
+  x_pos?: number;  // default 0 on backend
+  y_pos?: number;  // default 0 on backend
 }
 
 export interface UpdateTableLayoutRequest {

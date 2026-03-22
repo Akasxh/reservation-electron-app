@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/Badge";
 import { Spinner } from "@/components/ui/Spinner";
 import { useOrderTracking } from "@/hooks/useOrderTracking";
+import { api } from "@/lib/api";
 import { formatDate, formatPrice, formatTime } from "@/lib/format";
 import {
 	ArrowLeft,
@@ -13,7 +14,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import type { OrderStatus } from "../../../../shared-types";
 
 const statusSteps: {
@@ -52,6 +53,22 @@ export default function TrackingPage({
 	const { orderId } = use(params);
 	const orderIdNum = Number(orderId);
 	const { order, isLoading, error } = useOrderTracking(orderIdNum);
+	const [itemNames, setItemNames] = useState<Record<number, string>>({});
+
+	useEffect(() => {
+		api.menu
+			.getFull()
+			.then((cats) => {
+				const names: Record<number, string> = {};
+				for (const cat of cats) {
+					for (const item of cat.items) {
+						names[item.id] = item.name;
+					}
+				}
+				setItemNames(names);
+			})
+			.catch(() => {}); // non-critical
+	}, []);
 
 	if (isLoading) {
 		return (
@@ -198,7 +215,7 @@ export default function TrackingPage({
 							<div>
 								<span className="font-medium">{item.qty}×</span>{" "}
 								<span className="text-charcoal/80">
-									Item #{item.menu_item_id}
+									{itemNames[item.menu_item_id] ?? `Item #${item.menu_item_id}`}
 								</span>
 								{item.variant_selected && (
 									<span className="text-charcoal/50">

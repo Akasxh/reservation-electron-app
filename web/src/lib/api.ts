@@ -1,8 +1,7 @@
 import type {
 	CreateOrderRequest,
 	CreateReservationRequest,
-	MenuCategory,
-	MenuItem,
+	FullMenuCategory,
 	Order,
 	Reservation,
 } from "../../shared-types";
@@ -30,7 +29,14 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 	if (!res.ok) {
 		const body = await res.text().catch(() => "Unknown error");
-		throw new ApiError(res.status, body);
+		let message = body;
+		try {
+			const json = JSON.parse(body);
+			message = json.detail ?? json.message ?? body;
+		} catch {
+			// body is not JSON, use as-is
+		}
+		throw new ApiError(res.status, message);
 	}
 
 	return res.json() as Promise<T>;
@@ -38,14 +44,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
 	menu: {
-		getFull: () =>
-			request<{ categories: MenuCategory[]; items: MenuItem[] }>("/menu"),
+		getFull: () => request<FullMenuCategory[]>("/menu"),
 	},
 	reservations: {
 		getAvailableSlots: (date: string, partySize: number) =>
-			request<string[]>(
+			request<{ slots: string[] }>(
 				`/reservations/available-slots?date=${date}&party_size=${partySize}`,
-			),
+			).then((res) => res.slots),
 		create: (data: CreateReservationRequest) =>
 			request<Reservation>("/reservations", {
 				method: "POST",

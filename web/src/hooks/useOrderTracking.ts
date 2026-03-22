@@ -2,7 +2,7 @@
 
 import { api } from "@/lib/api";
 import { joinOrderRoom, leaveOrderRoom } from "@/lib/socket";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Order, OrderStatus } from "../../shared-types";
 
 interface UseOrderTrackingResult {
@@ -15,64 +15,80 @@ export function useOrderTracking(orderId: number): UseOrderTrackingResult {
 	const [order, setOrder] = useState<Order | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const pollRef = useRef<ReturnType<typeof setInterval>>(undefined);
-
-	const fetchOrder = useCallback(async () => {
-		try {
-			const data = await api.orders.get(orderId);
-			setOrder(data);
-			setError(null);
-			return data;
-		} catch (err) {
-			setError(err instanceof Error ? err.message : "Failed to load order");
-			return null;
-		} finally {
-			setIsLoading(false);
-		}
-	}, [orderId]);
+	const wsConnectedRef = useRef(false);
+	const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 	useEffect(() => {
+		let mounted = true;
+
+		const fetchOrder = async () => {
+			try {
+				const data = await api.orders.get(orderId);
+				if (mounted) {
+					setOrder(data);
+					setError(null);
+					setIsLoading(false);
+				}
+			} catch (err) {
+				if (mounted) {
+					setError(err instanceof Error ? err.message : "Failed to load order");
+					setIsLoading(false);
+				}
+			}
+		};
+
+		// Initial fetch
 		fetchOrder();
 
-		// Try WebSocket first
-		let wsConnected = false;
+		// Try WebSocket
 		try {
 			const socket = joinOrderRoom(orderId);
+
 			socket.on("connect", () => {
-				wsConnected = true;
+				wsConnectedRef.current = true;
 			});
+
+			socket.on("disconnect", () => {
+				wsConnectedRef.current = false;
+			});
+
 			socket.on(
 				"order:update",
 				(data: {
 					order_id: number;
-					status: OrderStatus;
+					status: string;
 					updated_at: string;
 				}) => {
-					if (data.order_id === orderId) {
+					if (data.order_id === orderId && mounted) {
 						setOrder((prev) =>
 							prev
-								? { ...prev, status: data.status, updated_at: data.updated_at }
+								? {
+										...prev,
+										status: data.status as OrderStatus,
+										updated_at: data.updated_at,
+									}
 								: prev,
 						);
 					}
 				},
 			);
 		} catch {
-			// WebSocket unavailable, fall through to polling
+			// WebSocket unavailable
 		}
 
-		// Fallback polling every 10s
+		// Polling fallback — only polls when WS is not connected
 		pollRef.current = setInterval(() => {
-			if (!wsConnected) {
+			if (!wsConnectedRef.current && mounted) {
 				fetchOrder();
 			}
-		}, 10000);
+		}, 10_000);
 
 		return () => {
-			leaveOrderRoom(orderId);
+			mounted = false;
 			if (pollRef.current) clearInterval(pollRef.current);
+			leaveOrderRoom(orderId);
 		};
-	}, [orderId, fetchOrder]);
+	}, [orderId]);
 
 	return { order, isLoading, error };
 }

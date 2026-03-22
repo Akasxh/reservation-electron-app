@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatPrice } from "@/lib/format";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { MenuItem } from "../../../shared-types";
 
 interface MenuItemDetailProps {
@@ -20,6 +20,12 @@ export function MenuItemDetail({
 }: MenuItemDetailProps) {
 	const [selectedVariant, setSelectedVariant] = useState<string | null>(null);
 	const [qty, setQty] = useState(1);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset state when item changes
+	useEffect(() => {
+		setSelectedVariant(null);
+		setQty(1);
+	}, [item?.id]);
 
 	if (!item) return null;
 

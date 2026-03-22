@@ -32,25 +32,42 @@ export function useCart(): UseCartResult {
 		};
 	}, [syncCart]);
 
+	const addItem = useCallback(
+		(item: Omit<CartItem, "qty"> & { qty?: number }) => {
+			cartActions.addItem(item);
+			syncCart();
+		},
+		[syncCart],
+	);
+
+	const removeItem = useCallback(
+		(menuItemId: number, variant: string | null) => {
+			cartActions.removeItem(menuItemId, variant);
+			syncCart();
+		},
+		[syncCart],
+	);
+
+	const updateQty = useCallback(
+		(menuItemId: number, variant: string | null, qty: number) => {
+			cartActions.updateQty(menuItemId, variant, qty);
+			syncCart();
+		},
+		[syncCart],
+	);
+
+	const clearCart = useCallback(() => {
+		cartActions.clearCart();
+		syncCart();
+	}, [syncCart]);
+
 	return {
 		items,
 		total: cartActions.getTotal(items),
 		itemCount: cartActions.getItemCount(items),
-		addItem: (item) => {
-			cartActions.addItem(item);
-			syncCart();
-		},
-		removeItem: (menuItemId, variant) => {
-			cartActions.removeItem(menuItemId, variant);
-			syncCart();
-		},
-		updateQty: (menuItemId, variant, qty) => {
-			cartActions.updateQty(menuItemId, variant, qty);
-			syncCart();
-		},
-		clearCart: () => {
-			cartActions.clearCart();
-			syncCart();
-		},
+		addItem,
+		removeItem,
+		updateQty,
+		clearCart,
 	};
 }

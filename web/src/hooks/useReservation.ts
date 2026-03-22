@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/lib/api";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { CreateReservationRequest, Reservation } from "../../shared-types";
 
 interface UseReservationResult {
@@ -20,20 +20,28 @@ export function useReservation(): UseReservationResult {
 	const [slotsError, setSlotsError] = useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
+	const seqRef = useRef(0);
 
 	const fetchSlots = useCallback(async (date: string, partySize: number) => {
+		const seq = ++seqRef.current;
 		setIsLoadingSlots(true);
 		setSlotsError(null);
 		try {
 			const slots = await api.reservations.getAvailableSlots(date, partySize);
-			setAvailableSlots(slots);
+			if (seq === seqRef.current) {
+				setAvailableSlots(slots);
+			}
 		} catch (err) {
-			setSlotsError(
-				err instanceof Error ? err.message : "Failed to fetch slots",
-			);
-			setAvailableSlots([]);
+			if (seq === seqRef.current) {
+				setSlotsError(
+					err instanceof Error ? err.message : "Failed to fetch slots",
+				);
+				setAvailableSlots([]);
+			}
 		} finally {
-			setIsLoadingSlots(false);
+			if (seq === seqRef.current) {
+				setIsLoadingSlots(false);
+			}
 		}
 	}, []);
 
