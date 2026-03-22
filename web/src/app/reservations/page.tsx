@@ -76,7 +76,7 @@ export default function ReservationsPage() {
 				customer_name: name.trim(),
 				phone: phone.trim(),
 				party_size: partySize,
-				datetime: `${selectedDate}T${selectedSlot}`,
+				datetime: selectedSlot.includes("T") ? selectedSlot : `${selectedDate}T${selectedSlot}`,
 				notes: notes.trim() || undefined,
 			});
 			setConfirmed(reservation);
