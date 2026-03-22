@@ -1,3 +1,4 @@
+import { useToastStore } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { useReservationStore } from "@/stores/reservationStore";
 import { useTableStore } from "@/stores/tableStore";
@@ -13,7 +14,7 @@ const STATUS_COLORS: Record<ReservationStatus, string> = {
 	cancelled: "#9ca3af",
 };
 
-const HOURS = Array.from({ length: 14 }, (_, i) => i + 10); // 10:00 - 23:00
+const HOURS = Array.from({ length: 14 }, (_, i) => i + 10);
 const SLOTS_PER_HOUR = 2;
 
 function formatDate(d: Date): string {
@@ -32,6 +33,7 @@ function CreateReservationDialog({
 	const fetchReservations = useReservationStore((s) => s.fetch);
 	const selectedDate = useReservationStore((s) => s.selectedDate);
 	const tables = useTableStore((s) => s.tables);
+	const addToast = useToastStore((s) => s.addToast);
 
 	const [form, setForm] = useState({
 		customer_name: "",
@@ -47,18 +49,23 @@ function CreateReservationDialog({
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		const data: CreateReservationRequest = {
-			customer_name: form.customer_name,
-			phone: form.phone,
-			party_size: form.party_size,
-			datetime: `${selectedDate}T${form.time}:00`,
-			duration_min: form.duration_min,
-			notes: form.notes || undefined,
-		};
-		if (form.table_id > 0) data.table_id = form.table_id;
-		await api.reservations.create(data);
-		await fetchReservations();
-		onClose();
+		try {
+			const data: CreateReservationRequest = {
+				customer_name: form.customer_name,
+				phone: form.phone,
+				party_size: form.party_size,
+				datetime: `${selectedDate}T${form.time}:00`,
+				duration_min: form.duration_min,
+				notes: form.notes || undefined,
+			};
+			if (form.table_id > 0) data.table_id = form.table_id;
+			await api.reservations.create(data);
+			await fetchReservations();
+			addToast("Reservation created", "success");
+			onClose();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to create reservation", "error");
+		}
 	};
 
 	return (
@@ -155,12 +162,24 @@ function ReservationDetailPanel({
 }: { reservation: Reservation; onClose: () => void }) {
 	const fetchReservations = useReservationStore((s) => s.fetch);
 	const tables = useTableStore((s) => s.tables);
+	const addToast = useToastStore((s) => s.addToast);
 	const table = tables.find((t) => t.id === reservation.table_id);
 
-	const handleAction = async (status: ReservationStatus) => {
-		await api.reservations.updateStatus(reservation.id, status);
-		await fetchReservations();
-		onClose();
+	const handleAction = async (action: "seat" | "cancel" | "complete" | "no_show") => {
+		try {
+			if (action === "seat") await api.reservations.seat(reservation.id);
+			else if (action === "cancel") await api.reservations.cancel(reservation.id);
+			else if (action === "complete") await api.reservations.complete(reservation.id);
+			else if (action === "no_show")
+				await api.reservations.update(reservation.id, {
+					status: "no_show",
+				});
+			await fetchReservations();
+			addToast(`Reservation ${action}`, "success");
+			onClose();
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : `Failed to ${action}`, "error");
+		}
 	};
 
 	return (
@@ -207,7 +226,7 @@ function ReservationDetailPanel({
 				<div className="mt-4 space-y-2">
 					<button
 						type="button"
-						onClick={() => handleAction("seated")}
+						onClick={() => handleAction("seat")}
 						className="w-full py-2 bg-green-600 text-white rounded-lg text-sm"
 					>
 						Seat Guest
@@ -221,10 +240,21 @@ function ReservationDetailPanel({
 					</button>
 					<button
 						type="button"
-						onClick={() => handleAction("cancelled")}
+						onClick={() => handleAction("cancel")}
 						className="w-full py-2 bg-gray-400 text-white rounded-lg text-sm"
 					>
 						Cancel
+					</button>
+				</div>
+			)}
+			{reservation.status === "seated" && (
+				<div className="mt-4">
+					<button
+						type="button"
+						onClick={() => handleAction("complete")}
+						className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm"
+					>
+						Complete
 					</button>
 				</div>
 			)}
@@ -242,7 +272,10 @@ export function ReservationsPage() {
 	const { tables, fetch: fetchTables } = useTableStore();
 	const [createOpen, setCreateOpen] = useState(false);
 	const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
-	const [prefill, setPrefill] = useState<{ tableId?: number; time?: string }>({});
+	const [prefill, setPrefill] = useState<{
+		tableId?: number;
+		time?: string;
+	}>({});
 
 	useEffect(() => {
 		fetchReservations();
@@ -319,7 +352,6 @@ export function ReservationsPage() {
 			<div className="flex flex-1 overflow-hidden bg-white rounded-xl border">
 				<div className="flex-1 overflow-auto">
 					<div className="min-w-[900px]">
-						{/* Header */}
 						<div className="flex border-b sticky top-0 bg-white z-10">
 							<div className="w-28 flex-shrink-0 p-2 text-xs font-medium text-gray-500 border-r">
 								Table
@@ -337,7 +369,6 @@ export function ReservationsPage() {
 							</div>
 						</div>
 
-						{/* Rows */}
 						{tables.map((table) => (
 							<div key={table.id} className="flex border-b hover:bg-gray-50">
 								<div className="w-28 flex-shrink-0 p-2 text-sm font-medium border-r flex items-center">

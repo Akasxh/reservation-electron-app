@@ -22,9 +22,9 @@ export function useMenu(): UseMenuResult {
 		setIsLoading(true);
 		setError(null);
 		try {
-			const data = await api.menu.getFull();
-			setCategories(data.categories.filter((c) => c.is_active));
-			setItems(data.items.filter((i) => i.is_available));
+			const fullMenu = await api.menu.getFull();
+			setCategories(fullMenu.map(({ items: _items, ...cat }) => cat));
+			setItems(fullMenu.flatMap((cat) => cat.items));
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to load menu");
 		} finally {

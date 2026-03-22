@@ -73,8 +73,11 @@ export default function CheckoutPage() {
 			errs.phone = "Valid 10-digit phone required";
 		if (orderType === "delivery" && !address.trim())
 			errs.address = "Delivery address is required";
-		if (orderType === "dine_in" && !tableNumber.trim())
-			errs.tableNumber = "Table number is required";
+		if (
+			orderType === "dine_in" &&
+			(!tableNumber.trim() || Number.isNaN(Number.parseInt(tableNumber, 10)))
+		)
+			errs.tableNumber = "Enter a valid table number";
 		setErrors(errs);
 		return Object.keys(errs).length === 0;
 	};
@@ -89,16 +92,20 @@ export default function CheckoutPage() {
 				customer_name: name.trim(),
 				phone: phone.trim(),
 				address: orderType === "delivery" ? address.trim() : undefined,
-				table_id: orderType === "dine_in" ? Number(tableNumber) : undefined,
+				table_id:
+					orderType === "dine_in"
+						? Number.parseInt(tableNumber, 10) || undefined
+						: undefined,
 				items: items.map((i) => ({
 					menu_item_id: i.menu_item_id,
 					variant_selected: i.variant_selected ?? undefined,
 					qty: i.qty,
 				})),
 			});
-			clearCart();
 			showToast("Order placed successfully!", "success");
-			router.push(`/track/${order.id}`);
+			const trackingUrl = `/track/${order.id}`;
+			clearCart();
+			router.push(trackingUrl);
 		} catch (err) {
 			showToast(
 				err instanceof Error ? err.message : "Failed to place order",

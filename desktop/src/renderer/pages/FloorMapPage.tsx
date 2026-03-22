@@ -1,6 +1,7 @@
+import { useToastStore } from "@/components/Toast";
 import { api } from "@/lib/api";
 import { useTableStore } from "@/stores/tableStore";
-import type { CreateTableRequest, Table, TableStatus, TableZone } from "@shared/types";
+import type { CreateTableRequest, TableStatus, TableZone } from "@shared/types";
 import type Konva from "konva";
 import { Edit3, Eye, Plus, Save } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,7 +32,7 @@ function TableShape({
 	onSelect,
 	onDragEnd,
 }: {
-	table: Table;
+	table: { x_pos: number; y_pos: number; capacity: number; status: TableStatus; name: string };
 	editMode: boolean;
 	selected: boolean;
 	onSelect: () => void;
@@ -48,9 +49,7 @@ function TableShape({
 			draggable={editMode}
 			onClick={onSelect}
 			onTap={onSelect}
-			onDragEnd={(e) => {
-				onDragEnd(e.target.x(), e.target.y());
-			}}
+			onDragEnd={(e) => onDragEnd(e.target.x(), e.target.y())}
 		>
 			{isRound ? (
 				<Circle
@@ -101,7 +100,11 @@ function AddTableDialog({
 	open,
 	onClose,
 	onAdd,
-}: { open: boolean; onClose: () => void; onAdd: (data: CreateTableRequest) => void }) {
+}: {
+	open: boolean;
+	onClose: () => void;
+	onAdd: (data: CreateTableRequest) => void;
+}) {
 	const [name, setName] = useState("");
 	const [capacity, setCapacity] = useState(4);
 	const [zone, setZone] = useState<TableZone>("indoor");
@@ -183,7 +186,7 @@ function TablePopover({
 	onStatusChange,
 	onClose,
 }: {
-	table: Table;
+	table: { name: string; zone: string; capacity: number; status: TableStatus };
 	onStatusChange: (status: TableStatus) => void;
 	onClose: () => void;
 }) {
@@ -235,6 +238,7 @@ export function FloorMapPage() {
 		updateTableLocal,
 		fetch: fetchTables,
 	} = useTableStore();
+	const addToast = useToastStore((s) => s.addToast);
 	const [editMode, setEditMode] = useState(false);
 	const [addDialogOpen, setAddDialogOpen] = useState(false);
 	const [localPositions, setLocalPositions] = useState<Record<number, { x: number; y: number }>>(
@@ -243,10 +247,6 @@ export function FloorMapPage() {
 	const stageRef = useRef<Konva.Stage>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [stageSize, setStageSize] = useState({ width: 800, height: 600 });
-
-	useEffect(() => {
-		fetchTables();
-	}, [fetchTables]);
 
 	useEffect(() => {
 		const el = containerRef.current;
@@ -273,31 +273,52 @@ export function FloorMapPage() {
 	);
 
 	const handleSaveLayout = useCallback(async () => {
-		const layoutData = tables.map((t) => ({
-			id: t.id,
-			x_pos: localPositions[t.id]?.x ?? t.x_pos,
-			y_pos: localPositions[t.id]?.y ?? t.y_pos,
-		}));
-		await api.tables.saveLayout({ tables: layoutData });
-		setLocalPositions({});
-	}, [tables, localPositions]);
+		try {
+			const layoutData = tables.map((t) => ({
+				id: t.id,
+				x_pos: localPositions[t.id]?.x ?? t.x_pos,
+				y_pos: localPositions[t.id]?.y ?? t.y_pos,
+			}));
+			await api.tables.saveLayout({ tables: layoutData });
+			setLocalPositions({});
+			addToast("Layout saved", "success");
+		} catch (err) {
+			addToast(err instanceof Error ? err.message : "Failed to save layout", "error");
+		}
+	}, [tables, localPositions, addToast]);
 
 	const handleAddTable = useCallback(
 		async (data: CreateTableRequest) => {
-			await api.tables.create(data);
-			await fetchTables();
+			try {
+				await api.tables.create(data);
+				await fetchTables();
+				addToast("Table added", "success");
+			} catch (err) {
+				addToast(err instanceof Error ? err.message : "Failed to add table", "error");
+			}
 		},
-		[fetchTables],
+		[fetchTables, addToast],
 	);
 
 	const handleStatusChange = useCallback(
 		async (status: TableStatus) => {
 			if (selectedTableId === null) return;
+			const table = tables.find((t) => t.id === selectedTableId);
+			if (!table) return;
+
+			const previousStatus = table.status;
 			updateTableLocal(selectedTableId, { status });
-			await api.tables.updateStatus(selectedTableId, status);
+
+			try {
+				await api.tables.updateStatus(selectedTableId, status);
+				addToast(`${table.name} → ${status}`, "success");
+			} catch (err) {
+				updateTableLocal(selectedTableId, { status: previousStatus });
+				addToast(err instanceof Error ? err.message : "Status update failed", "error");
+			}
 			selectTable(null);
 		},
-		[selectedTableId, updateTableLocal, selectTable],
+		[selectedTableId, tables, updateTableLocal, selectTable, addToast],
 	);
 
 	const selectedTable = tables.find((t) => t.id === selectedTableId) ?? null;

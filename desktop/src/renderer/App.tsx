@@ -1,4 +1,6 @@
 import { Layout } from "@/components/Layout";
+import { ToastContainer } from "@/components/Toast";
+import { connectSocket, disconnectSocket } from "@/lib/socket";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { FloorMapPage } from "@/pages/FloorMapPage";
 import { MenuPage } from "@/pages/MenuPage";
@@ -31,12 +33,15 @@ function StoreInitializer() {
 	const initOrders = useOrderStore((s) => s.init);
 
 	useEffect(() => {
-		initSocket();
-		initTables();
-		initReservations();
-		initWaitlist();
-		initOrders();
-	}, [initSocket, initTables, initReservations, initWaitlist, initOrders]);
+		const cleanups = [initSocket(), initTables(), initReservations(), initWaitlist(), initOrders()];
+
+		connectSocket();
+
+		return () => {
+			for (const cleanup of cleanups) cleanup();
+			disconnectSocket();
+		};
+	}, []);
 
 	return null;
 }
@@ -56,6 +61,7 @@ export function App() {
 						<Route path="/menu" element={<MenuPage />} />
 					</Route>
 				</Routes>
+				<ToastContainer />
 			</BrowserRouter>
 		</QueryClientProvider>
 	);

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { socket } from "@/lib/socket";
+import { getSocket } from "@/lib/socket";
 import type { Table, TableStatus } from "@shared/types";
 import { create } from "zustand";
 
@@ -11,7 +11,7 @@ interface TableState {
 	fetch: () => Promise<void>;
 	selectTable: (id: number | null) => void;
 	updateTableLocal: (id: number, updates: Partial<Table>) => void;
-	init: () => void;
+	init: () => () => void;
 }
 
 export const useTableStore = create<TableState>((set, get) => ({
@@ -33,20 +33,27 @@ export const useTableStore = create<TableState>((set, get) => ({
 	selectTable: (id) => set({ selectedTableId: id }),
 
 	updateTableLocal: (id, updates) => {
-		set({
-			tables: get().tables.map((t) => (t.id === id ? { ...t, ...updates } : t)),
-		});
+		set((state) => ({
+			tables: state.tables.map((t) => (t.id === id ? { ...t, ...updates } : t)),
+		}));
 	},
 
 	init: () => {
-		socket.on(
-			"table:status",
-			(data: { table_id: number; status: TableStatus; updated_at: string }) => {
-				get().updateTableLocal(data.table_id, {
-					status: data.status,
-					updated_at: data.updated_at,
-				});
-			},
-		);
+		const socket = getSocket();
+		const handleTableStatus = (data: {
+			table_id: number;
+			status: TableStatus;
+			updated_at: string;
+		}) => {
+			get().updateTableLocal(data.table_id, {
+				status: data.status,
+				updated_at: data.updated_at,
+			});
+		};
+		socket.on("table:status", handleTableStatus);
+		get().fetch();
+		return () => {
+			socket.off("table:status", handleTableStatus);
+		};
 	},
 }));

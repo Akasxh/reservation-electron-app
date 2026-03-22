@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { socket } from "@/lib/socket";
+import { getSocket } from "@/lib/socket";
 import type { Order, OrderStatus } from "@shared/types";
 import { create } from "zustand";
 
@@ -8,7 +8,7 @@ interface OrderState {
 	loading: boolean;
 	error: string | null;
 	fetch: () => Promise<void>;
-	init: () => void;
+	init: () => () => void;
 }
 
 export const useOrderStore = create<OrderState>((set) => ({
@@ -27,19 +27,43 @@ export const useOrderStore = create<OrderState>((set) => ({
 	},
 
 	init: () => {
-		socket.on("order:new", (data: { order: Order }) => {
-			set((state) => ({ orders: [data.order, ...state.orders] }));
-		});
+		const socket = getSocket();
 
-		socket.on(
-			"order:update",
-			(data: { order_id: number; status: OrderStatus; updated_at: string }) => {
-				set((state) => ({
-					orders: state.orders.map((o) =>
-						o.id === data.order_id ? { ...o, status: data.status, updated_at: data.updated_at } : o,
-					),
-				}));
-			},
-		);
+		const handleNewOrder = (data: { order: Order }) => {
+			set((state) => ({ orders: [data.order, ...state.orders] }));
+			try {
+				const ctx = new AudioContext();
+				const osc = ctx.createOscillator();
+				const gain = ctx.createGain();
+				osc.connect(gain);
+				gain.connect(ctx.destination);
+				osc.frequency.value = 880;
+				gain.gain.value = 0.3;
+				osc.start();
+				osc.stop(ctx.currentTime + 0.2);
+			} catch {
+				// Audio not available
+			}
+		};
+
+		const handleOrderUpdate = (data: {
+			order_id: number;
+			status: OrderStatus;
+			updated_at: string;
+		}) => {
+			set((state) => ({
+				orders: state.orders.map((o) =>
+					o.id === data.order_id ? { ...o, status: data.status, updated_at: data.updated_at } : o,
+				),
+			}));
+		};
+
+		socket.on("order:new", handleNewOrder);
+		socket.on("order:update", handleOrderUpdate);
+
+		return () => {
+			socket.off("order:new", handleNewOrder);
+			socket.off("order:update", handleOrderUpdate);
+		};
 	},
 }));

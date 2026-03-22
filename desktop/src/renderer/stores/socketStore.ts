@@ -1,15 +1,23 @@
-import { socket } from "@/lib/socket";
+import { getSocket } from "@/lib/socket";
 import { create } from "zustand";
 
 interface SocketState {
 	connected: boolean;
-	init: () => void;
+	init: () => () => void;
 }
 
 export const useSocketStore = create<SocketState>((set) => ({
-	connected: socket.connected,
+	connected: false,
 	init: () => {
-		socket.on("connect", () => set({ connected: true }));
-		socket.on("disconnect", () => set({ connected: false }));
+		const socket = getSocket();
+		const onConnect = () => set({ connected: true });
+		const onDisconnect = () => set({ connected: false });
+		socket.on("connect", onConnect);
+		socket.on("disconnect", onDisconnect);
+		set({ connected: socket.connected });
+		return () => {
+			socket.off("connect", onConnect);
+			socket.off("disconnect", onDisconnect);
+		};
 	},
 }));

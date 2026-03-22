@@ -37,10 +37,18 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
 					if (e.key === "Enter" || e.key === " ") onClose();
 				}}
 			/>
-			<div className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl animate-slide-up">
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby={title ? "modal-title" : undefined}
+				className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl animate-slide-up"
+			>
 				<div className="flex items-center justify-between mb-4">
 					{title && (
-						<h2 className="text-xl font-display font-bold text-charcoal">
+						<h2
+							id="modal-title"
+							className="text-xl font-display font-bold text-charcoal"
+						>
 							{title}
 						</h2>
 					)}

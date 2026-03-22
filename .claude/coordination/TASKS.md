@@ -27,25 +27,17 @@
 - [ ] FIX2-10: Verify TS compiles, Vite builds, biome lint passes | files: none (validation only) | priority: high | depends: FIX2-1 through FIX2-9
 
 ### FIX-3: Web + Shared Types Integration (branch: fix/web-integration)
-- [ ] FIX3-1: Update shared/types.ts — add FullMenuCategory, WaitlistPositionResponse, make CreateTableRequest x_pos/y_pos optional | files: shared/types.ts | priority: critical | depends: none
-- [ ] FIX3-2: Fix api.ts — menu.getFull return type to FullMenuCategory[], available-slots to unwrap {slots:[]}, parse error body as JSON | files: web/src/lib/api.ts | priority: critical | depends: FIX3-1
-- [ ] FIX3-3: Fix useMenu hook — consume FullMenuCategory[] (extract categories + flatten items) | files: web/src/hooks/useMenu.ts | priority: critical | depends: FIX3-2
-- [ ] FIX3-4: Fix useReservation hook — unwrap {slots:[]}, add AbortController for race condition | files: web/src/hooks/useReservation.ts | priority: high | depends: FIX3-2
-- [ ] FIX3-5: Fix socket.ts — env var for URL, fix path | files: web/src/lib/socket.ts | priority: high | depends: none
-- [ ] FIX3-6: Fix useOrderTracking — wsConnected useRef, proper cleanup, connect_error fallback | files: web/src/hooks/useOrderTracking.ts | priority: high | depends: FIX3-5
-- [ ] FIX3-7: Fix useCart — wrap returned functions in useCallback | files: web/src/hooks/useCart.ts | priority: medium | depends: none
-- [ ] FIX3-8: Fix checkout page — table_id parseInt validation, move clearCart after navigation | files: web/src/app/checkout/page.tsx | priority: high | depends: none
-- [ ] FIX3-9: Fix MenuItemDetail — reset state on item change, fix reservations generateICS, fix Modal a11y | files: web/src/components/menu/MenuItemDetail.tsx, web/src/app/reservations/page.tsx, web/src/components/ui/Modal.tsx | priority: high | depends: none
-- [ ] FIX3-10: Fix layout/landing — next/font, viewport meta, remove "use client" from landing, order tracking item names | files: web/src/app/layout.tsx, web/src/app/page.tsx, web/src/app/track/[orderId]/page.tsx | priority: medium | depends: none
-- [ ] FIX3-11: Verify TS compiles, Next.js builds, biome lint passes | files: none (validation only) | priority: high | depends: FIX3-1 through FIX3-10
+- [~] FIX3-1 through FIX3-11: All claimed by fix3-web | started: 2026-03-22T11:10
 
 ### Integration (Orchestrator)
 - [ ] INT-1: Merge all fix branches to main | priority: high | depends: FIX1-10, FIX2-10, FIX3-11
 - [ ] INT-2: Start backend + desktop + web, verify end-to-end flow | priority: high | depends: INT-1
 
 ## In Progress
-
+- [x] FIX1-1 through FIX1-10: All backend integration fixes | fix1-backend | DONE
 ## Review
+- [x] FIX2-1 through FIX2-10: All desktop integration fixes | fix2-desktop | DONE
+- [x] FIX3-1 through FIX3-11: All web + shared types fixes | fix3-web | DONE
 
 ## Done
 

@@ -112,7 +112,9 @@ export default function ReservationsPage() {
 		const a = document.createElement("a");
 		a.href = url;
 		a.download = "reservation.ics";
+		document.body.appendChild(a);
 		a.click();
+		document.body.removeChild(a);
 		URL.revokeObjectURL(url);
 	};
 
