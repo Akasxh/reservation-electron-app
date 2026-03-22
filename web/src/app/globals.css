@@ -36,7 +36,8 @@ html {
 	scrollbar-width: none;
 }
 
-/* Slide-in animation */
+/* ── Animations ── */
+
 @keyframes slide-up {
 	from {
 		transform: translateY(100%);
@@ -57,10 +58,164 @@ html {
 	}
 }
 
+@keyframes fade-in-up {
+	from {
+		transform: translateY(20px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+@keyframes scale-in {
+	from {
+		transform: scale(0.95);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes shimmer {
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+@keyframes pulse-glow {
+	0%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.4);
+	}
+	50% {
+		box-shadow: 0 0 0 8px rgba(233, 69, 96, 0);
+	}
+}
+
+@keyframes slide-in-right {
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
 .animate-slide-up {
 	animation: slide-up 0.3s ease-out;
 }
 
 .animate-fade-in {
 	animation: fade-in 0.2s ease-out;
+}
+
+.animate-fade-in-up {
+	animation: fade-in-up 0.6s ease-out both;
+}
+
+.animate-scale-in {
+	animation: scale-in 0.4s ease-out both;
+}
+
+.animate-shimmer {
+	background: linear-gradient(
+		90deg,
+		transparent 25%,
+		rgba(255, 255, 255, 0.4) 50%,
+		transparent 75%
+	);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
+}
+
+.animate-float {
+	animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+	animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-slide-in-right {
+	animation: slide-in-right 0.3s ease-out;
+}
+
+/* Staggered animation delays */
+.delay-100 {
+	animation-delay: 100ms;
+}
+.delay-200 {
+	animation-delay: 200ms;
+}
+.delay-300 {
+	animation-delay: 300ms;
+}
+.delay-400 {
+	animation-delay: 400ms;
+}
+.delay-500 {
+	animation-delay: 500ms;
+}
+
+/* Glass morphism utility */
+.glass {
+	background: rgba(255, 255, 255, 0.12);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.glass-dark {
+	background: rgba(26, 26, 46, 0.6);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Smooth hover transition base */
+.hover-lift {
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-lift:hover {
+	transform: translateY(-4px);
+	box-shadow:
+		0 12px 24px -8px rgba(26, 26, 46, 0.15),
+		0 4px 8px -4px rgba(26, 26, 46, 0.08);
+}
+
+/* Glow border on hover */
+.hover-glow {
+	transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.hover-glow:hover {
+	box-shadow: 0 0 20px rgba(233, 69, 96, 0.15);
+	border-color: rgba(233, 69, 96, 0.3);
+}
+
+/* Image hover zoom */
+.img-zoom {
+	overflow: hidden;
+}
+.img-zoom img {
+	transition: transform 0.5s ease;
+}
+.img-zoom:hover img {
+	transform: scale(1.08);
 }

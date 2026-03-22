@@ -89,6 +89,24 @@ export default function MenuPage() {
 
 	return (
 		<div className="pb-24">
+			{/* Hero Banner */}
+			<section className="relative h-48 sm:h-64 overflow-hidden">
+				<img
+					src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920&q=80&fit=crop"
+					alt="Our menu"
+					className="absolute inset-0 h-full w-full object-cover"
+				/>
+				<div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 to-charcoal/50" />
+				<div className="relative flex h-full flex-col items-center justify-center text-center">
+					<h1 className="animate-fade-in-up font-display text-4xl font-extrabold text-white sm:text-5xl">
+						Our Menu
+					</h1>
+					<p className="animate-fade-in-up delay-100 mt-2 text-white/70">
+						Handcrafted dishes for every palate
+					</p>
+				</div>
+			</section>
+
 			{/* Search */}
 			<div className="mx-auto max-w-6xl px-4 pt-6">
 				<div className="relative">
@@ -101,7 +119,7 @@ export default function MenuPage() {
 						placeholder="Search dishes..."
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						className="w-full rounded-xl border border-charcoal/15 bg-white py-3 pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-charcoal/40 focus:border-cta focus:ring-2 focus:ring-cta/20"
+						className="w-full rounded-xl border border-charcoal/15 bg-white py-3 pl-11 pr-4 text-sm outline-none transition-all placeholder:text-charcoal/40 focus:border-cta focus:ring-2 focus:ring-cta/20 focus:shadow-lg focus:shadow-cta/5"
 					/>
 				</div>
 			</div>

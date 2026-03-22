@@ -8,6 +8,8 @@ import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import {
 	ArrowLeft,
+	Check,
+	CreditCard,
 	Minus,
 	Package,
 	Plus,
@@ -33,6 +35,12 @@ const orderTypes: {
 	{ type: "delivery", label: "Delivery", icon: Truck },
 ];
 
+const steps = [
+	{ label: "Cart", icon: ShoppingBag },
+	{ label: "Details", icon: CreditCard },
+	{ label: "Confirm", icon: Check },
+];
+
 export default function CheckoutPage() {
 	const router = useRouter();
 	const { items, total, removeItem, updateQty, clearCart } = useCart();
@@ -49,11 +57,13 @@ export default function CheckoutPage() {
 	if (items.length === 0) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4">
-				<ShoppingBag size={48} className="text-charcoal/20" />
-				<h2 className="font-display text-xl font-bold text-charcoal">
+				<div className="animate-scale-in rounded-full bg-charcoal/5 p-6">
+					<ShoppingBag size={48} className="text-charcoal/20" />
+				</div>
+				<h2 className="font-display text-xl font-bold text-charcoal animate-fade-in-up">
 					Your cart is empty
 				</h2>
-				<p className="text-charcoal/60">
+				<p className="text-charcoal/60 animate-fade-in-up delay-100">
 					Add some delicious items from our menu!
 				</p>
 				<Link href="/menu">
@@ -118,6 +128,39 @@ export default function CheckoutPage() {
 
 	return (
 		<div className="mx-auto max-w-3xl px-4 py-8">
+			{/* Progress indicator */}
+			<div className="mb-8 flex items-center justify-center gap-0">
+				{steps.map((step, idx) => {
+					const Icon = step.icon;
+					const isActive = idx === 0;
+					return (
+						<div key={step.label} className="flex items-center">
+							{idx > 0 && (
+								<div
+									className={`h-[2px] w-8 sm:w-16 ${idx <= 0 ? "bg-cta" : "bg-charcoal/15"}`}
+								/>
+							)}
+							<div className="flex flex-col items-center gap-1">
+								<div
+									className={`flex h-10 w-10 items-center justify-center rounded-full transition-all ${
+										isActive
+											? "bg-cta text-white shadow-lg shadow-cta/25"
+											: "bg-charcoal/10 text-charcoal/40"
+									}`}
+								>
+									<Icon size={18} />
+								</div>
+								<span
+									className={`text-[10px] font-medium ${isActive ? "text-cta" : "text-charcoal/40"}`}
+								>
+									{step.label}
+								</span>
+							</div>
+						</div>
+					);
+				})}
+			</div>
+
 			{/* Header */}
 			<div className="mb-8 flex items-center gap-3">
 				<Link
@@ -132,7 +175,7 @@ export default function CheckoutPage() {
 			</div>
 
 			{/* Cart items */}
-			<section className="mb-8">
+			<section className="mb-8 animate-fade-in-up">
 				<h2 className="mb-4 text-sm font-medium text-charcoal/60 uppercase tracking-wide">
 					Your Order
 				</h2>
@@ -140,7 +183,7 @@ export default function CheckoutPage() {
 					{items.map((item) => (
 						<div
 							key={`${item.menu_item_id}-${item.variant_selected}`}
-							className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm"
+							className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md"
 						>
 							<div className="flex-1 min-w-0">
 								<p className="font-medium text-charcoal truncate">
@@ -164,7 +207,7 @@ export default function CheckoutPage() {
 											item.qty - 1,
 										)
 									}
-									className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/20 hover:bg-charcoal/5"
+									className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/20 hover:bg-charcoal/5 transition-colors"
 									aria-label="Decrease"
 								>
 									<Minus size={14} />
@@ -178,7 +221,7 @@ export default function CheckoutPage() {
 											item.qty + 1,
 										)
 									}
-									className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/20 hover:bg-charcoal/5"
+									className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal/20 hover:bg-charcoal/5 transition-colors"
 									aria-label="Increase"
 								>
 									<Plus size={14} />
@@ -199,7 +242,7 @@ export default function CheckoutPage() {
 			</section>
 
 			{/* Order type */}
-			<section className="mb-8">
+			<section className="mb-8 animate-fade-in-up delay-100">
 				<h2 className="mb-4 text-sm font-medium text-charcoal/60 uppercase tracking-wide">
 					Order Type
 				</h2>
@@ -208,10 +251,10 @@ export default function CheckoutPage() {
 						<button
 							key={type}
 							onClick={() => setOrderType(type)}
-							className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all ${
+							className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all duration-200 ${
 								orderType === type
-									? "border-cta bg-cta/5 text-cta"
-									: "border-charcoal/10 text-charcoal/60 hover:border-charcoal/30"
+									? "border-cta bg-cta/5 text-cta shadow-lg shadow-cta/10"
+									: "border-charcoal/10 text-charcoal/60 hover:border-charcoal/30 hover:shadow-md"
 							}`}
 						>
 							<Icon size={24} />
@@ -222,7 +265,7 @@ export default function CheckoutPage() {
 			</section>
 
 			{/* Customer info */}
-			<section className="mb-8">
+			<section className="mb-8 animate-fade-in-up delay-200">
 				<h2 className="mb-4 text-sm font-medium text-charcoal/60 uppercase tracking-wide">
 					Your Details
 				</h2>
@@ -264,7 +307,7 @@ export default function CheckoutPage() {
 			</section>
 
 			{/* Order summary */}
-			<section className="mb-8">
+			<section className="mb-8 animate-fade-in-up delay-300">
 				<div className="rounded-xl bg-white p-5 shadow-sm">
 					<h2 className="mb-3 text-sm font-medium text-charcoal/60 uppercase tracking-wide">
 						Bill Summary
@@ -292,10 +335,10 @@ export default function CheckoutPage() {
 			<Button
 				onClick={handlePlaceOrder}
 				isLoading={isSubmitting}
-				className="w-full"
+				className="w-full shadow-lg shadow-cta/25"
 				size="lg"
 			>
-				Pay at Counter — {formatPrice(grandTotal)}
+				Pay at Counter \u2014 {formatPrice(grandTotal)}
 			</Button>
 		</div>
 	);

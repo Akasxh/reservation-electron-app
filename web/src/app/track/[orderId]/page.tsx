@@ -100,7 +100,7 @@ export default function TrackingPage({
 	return (
 		<div className="mx-auto max-w-2xl px-4 py-8">
 			{/* Header */}
-			<div className="mb-8 flex items-center gap-3">
+			<div className="mb-8 flex items-center gap-3 animate-fade-in-up">
 				<Link
 					href="/menu"
 					className="rounded-full p-2 hover:bg-charcoal/5 transition-colors"
@@ -119,7 +119,7 @@ export default function TrackingPage({
 
 			{/* Status message */}
 			<div
-				className={`mb-8 rounded-2xl p-6 text-center ${
+				className={`mb-8 rounded-2xl p-6 text-center animate-scale-in ${
 					isCancelled
 						? "bg-error/10 text-error"
 						: isComplete
@@ -134,7 +134,7 @@ export default function TrackingPage({
 
 			{/* Progress bar */}
 			{!isCancelled && (
-				<div className="mb-8">
+				<div className="mb-8 animate-fade-in-up delay-100">
 					<div className="flex items-center justify-between">
 						{statusSteps.map((step, idx) => {
 							const isActive = idx <= currentStepIdx;
@@ -149,15 +149,15 @@ export default function TrackingPage({
 									<div className="relative flex w-full items-center">
 										{idx > 0 && (
 											<div
-												className={`h-1 flex-1 rounded-full transition-colors ${
+												className={`h-1 flex-1 rounded-full transition-all duration-500 ${
 													isActive ? "bg-cta" : "bg-charcoal/10"
 												}`}
 											/>
 										)}
 										<div
-											className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
+											className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-500 ${
 												isCurrent
-													? "bg-cta text-white shadow-lg shadow-cta/30 scale-110"
+													? "bg-cta text-white shadow-lg shadow-cta/30 scale-110 animate-pulse-glow"
 													: isActive
 														? "bg-cta text-white"
 														: "bg-charcoal/10 text-charcoal/40"
@@ -167,14 +167,14 @@ export default function TrackingPage({
 										</div>
 										{idx < statusSteps.length - 1 && (
 											<div
-												className={`h-1 flex-1 rounded-full transition-colors ${
+												className={`h-1 flex-1 rounded-full transition-all duration-500 ${
 													idx < currentStepIdx ? "bg-cta" : "bg-charcoal/10"
 												}`}
 											/>
 										)}
 									</div>
 									<span
-										className={`mt-2 text-xs font-medium ${
+										className={`mt-2 text-xs font-medium transition-colors ${
 											isActive ? "text-cta" : "text-charcoal/40"
 										}`}
 									>
@@ -188,7 +188,7 @@ export default function TrackingPage({
 			)}
 
 			{/* Order details */}
-			<div className="rounded-2xl bg-white p-5 shadow-sm">
+			<div className="rounded-2xl bg-white p-5 shadow-sm animate-fade-in-up delay-200">
 				<div className="mb-4 flex items-center justify-between">
 					<h2 className="text-sm font-medium text-charcoal/60 uppercase tracking-wide">
 						Order Details
@@ -213,7 +213,7 @@ export default function TrackingPage({
 							className="flex items-center justify-between text-sm"
 						>
 							<div>
-								<span className="font-medium">{item.qty}×</span>{" "}
+								<span className="font-medium">{item.qty}\u00D7</span>{" "}
 								<span className="text-charcoal/80">
 									{itemNames[item.menu_item_id] ?? `Item #${item.menu_item_id}`}
 								</span>

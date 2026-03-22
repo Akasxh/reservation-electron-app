@@ -1,0 +1,26 @@
+{
+  "hero": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920&q=80&fit=crop",
+  "categories": {
+    "starters": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80&fit=crop",
+    "main_course": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&fit=crop",
+    "desserts": "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80&fit=crop",
+    "beverages": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=800&q=80&fit=crop",
+    "pizza_italian": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80&fit=crop",
+    "asian_indian": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&q=80&fit=crop"
+  },
+  "menu_items": [
+    "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=600&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=600&q=80&fit=crop"
+  ],
+  "ambiance": [
+    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=80&fit=crop",
+    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80&fit=crop"
+  ],
+  "about": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&q=80&fit=crop"
+}

@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { useTableStore } from "@/stores/tableStore";
 import { useWaitlistStore } from "@/stores/waitlistStore";
 import type { AddToWaitlistRequest, WaitlistEntry } from "@shared/types";
-import { Clock, Plus, UserCheck, UserX } from "lucide-react";
+import { Clock, Plus, User, UserCheck, UserX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 function minutesSince(isoDate: string): number {
@@ -37,32 +37,32 @@ function AddToWaitlistDialog({ open, onClose }: { open: boolean; onClose: () => 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 			<form onSubmit={handleSubmit} className="bg-white rounded-xl p-6 w-80 shadow-xl space-y-3">
-				<h3 className="text-lg font-semibold">Add to Waitlist</h3>
+				<h3 className="text-lg font-semibold text-gray-900">Add to Waitlist</h3>
 				<input
 					value={form.customer_name}
 					onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
 					placeholder="Customer name"
-					className="w-full border rounded-lg px-3 py-2 text-sm"
+					className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent/30 focus:border-accent"
 					required
 				/>
 				<input
 					value={form.phone}
 					onChange={(e) => setForm({ ...form, phone: e.target.value })}
 					placeholder="Phone"
-					className="w-full border rounded-lg px-3 py-2 text-sm"
+					className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent/30 focus:border-accent"
 					required
 				/>
 				<div>
-					<label className="text-xs text-gray-500">Party Size</label>
+					<label className="text-xs text-gray-500 font-medium">Party Size</label>
 					<input
 						type="number"
 						min={1}
 						value={form.party_size}
 						onChange={(e) => setForm({ ...form, party_size: Number(e.target.value) })}
-						className="w-full border rounded-lg px-3 py-2 text-sm"
+						className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mt-1 focus:ring-2 focus:ring-accent/30 focus:border-accent"
 					/>
 				</div>
-				<div className="flex gap-2 justify-end">
+				<div className="flex gap-2 justify-end pt-2">
 					<button
 						type="button"
 						onClick={onClose}
@@ -72,7 +72,7 @@ function AddToWaitlistDialog({ open, onClose }: { open: boolean; onClose: () => 
 					</button>
 					<button
 						type="submit"
-						className="px-4 py-2 text-sm bg-[#e94560] text-white rounded-lg hover:bg-[#d63d56]"
+						className="px-4 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-hover font-medium"
 					>
 						Add
 					</button>
@@ -106,22 +106,26 @@ function SeatDialog({ entry, onClose }: { entry: WaitlistEntry; onClose: () => v
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-			<div className="bg-white rounded-xl p-6 w-80 shadow-xl">
-				<h3 className="text-lg font-semibold mb-3">
-					Seat {entry.customer_name} (party of {entry.party_size})
+			<div className="bg-white rounded-xl p-6 w-96 shadow-xl">
+				<h3 className="text-lg font-semibold mb-1 text-gray-900">
+					Seat {entry.customer_name}
 				</h3>
+				<p className="text-sm text-gray-500 mb-4">Party of {entry.party_size} - Select a table</p>
 				{availableTables.length === 0 ? (
-					<p className="text-sm text-gray-500">No available tables that fit this party.</p>
+					<div className="text-center py-6 bg-gray-50 rounded-lg">
+						<p className="text-sm text-gray-500">No available tables that fit this party.</p>
+					</div>
 				) : (
-					<div className="space-y-1.5 max-h-60 overflow-auto">
+					<div className="grid grid-cols-2 gap-2 max-h-60 overflow-auto">
 						{availableTables.map((t) => (
 							<button
 								key={t.id}
 								type="button"
 								onClick={() => handleSeat(t.id)}
-								className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-gray-100 border"
+								className="text-left px-3 py-3 text-sm rounded-lg hover:bg-accent/5 border border-gray-200 hover:border-accent/30"
 							>
-								{t.name} — {t.capacity} seats ({t.zone})
+								<p className="font-medium text-gray-800">{t.name}</p>
+								<p className="text-xs text-gray-500">{t.capacity} seats &middot; {t.zone}</p>
 							</button>
 						))}
 					</div>
@@ -129,7 +133,7 @@ function SeatDialog({ entry, onClose }: { entry: WaitlistEntry; onClose: () => v
 				<button
 					type="button"
 					onClick={onClose}
-					className="mt-3 w-full py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
+					className="mt-4 w-full py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200"
 				>
 					Cancel
 				</button>
@@ -151,31 +155,52 @@ function WaitlistCard({
 	onRemove: () => void;
 	tick: number;
 }) {
-	const waitMin = minutesSince(entry.joined_at) + tick * 0; // tick forces re-render
+	const waitMin = minutesSince(entry.joined_at) + tick * 0;
+	const waitColor =
+		waitMin > 20 ? "text-red-500" : waitMin > 10 ? "text-amber-500" : "text-green-500";
 
 	return (
-		<div className="bg-white rounded-xl border p-4 flex items-center gap-4">
-			<div className="w-8 h-8 rounded-full bg-[#e94560] text-white flex items-center justify-center text-sm font-bold">
+		<div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-4 hover:shadow-sm hover:border-gray-300">
+			{/* Position badge */}
+			<div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-accent-hover text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm">
 				{position}
 			</div>
-			<div className="flex-1">
-				<p className="font-medium">{entry.customer_name}</p>
-				<p className="text-sm text-gray-500">
-					Party of {entry.party_size} &middot; {entry.phone}
-				</p>
+
+			{/* Info */}
+			<div className="flex-1 min-w-0">
+				<p className="font-semibold text-gray-900">{entry.customer_name}</p>
+				<div className="flex items-center gap-2 text-sm text-gray-500">
+					{/* Party size as person icons */}
+					<span className="flex items-center gap-0.5">
+						{Array.from({ length: Math.min(entry.party_size, 5) }).map((_, i) => (
+							<User key={i} size={12} className="text-gray-400" />
+						))}
+						{entry.party_size > 5 && (
+							<span className="text-xs text-gray-400 ml-0.5">+{entry.party_size - 5}</span>
+						)}
+					</span>
+					<span className="text-gray-300">&middot;</span>
+					<span>{entry.phone}</span>
+				</div>
 			</div>
-			<div className="flex items-center gap-1.5 text-sm text-gray-500">
-				<Clock size={14} />
-				<span>{waitMin} min</span>
+
+			{/* Wait time */}
+			<div className="flex flex-col items-end gap-0.5 flex-shrink-0">
+				<div className={`flex items-center gap-1 text-sm font-medium ${waitColor}`}>
+					<Clock size={14} />
+					<span>{waitMin}m</span>
+				</div>
 				{entry.estimated_wait_min !== null && (
-					<span className="text-xs text-gray-400">(est. {entry.estimated_wait_min}m)</span>
+					<span className="text-[10px] text-gray-400">est. {entry.estimated_wait_min}m</span>
 				)}
 			</div>
-			<div className="flex gap-1.5">
+
+			{/* Actions */}
+			<div className="flex gap-1.5 flex-shrink-0">
 				<button
 					type="button"
 					onClick={onSeat}
-					className="p-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
+					className="p-2.5 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 border border-green-200"
 					title="Seat"
 				>
 					<UserCheck size={16} />
@@ -183,7 +208,7 @@ function WaitlistCard({
 				<button
 					type="button"
 					onClick={onRemove}
-					className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200"
+					className="p-2.5 bg-red-50 text-red-500 rounded-lg hover:bg-red-100 border border-red-200"
 					title="Remove"
 				>
 					<UserX size={16} />
@@ -232,38 +257,41 @@ export function WaitlistPage() {
 	return (
 		<div className="h-full flex flex-col">
 			<div className="flex items-center justify-between mb-4">
-				<h2 className="text-2xl font-bold text-gray-900">
-					Waitlist{" "}
-					<span className="text-base font-normal text-gray-400">
-						({waitingEntries.length} waiting)
-					</span>
-				</h2>
+				<div>
+					<h2 className="text-2xl font-bold text-gray-900">Waitlist</h2>
+					<p className="text-sm text-gray-500 mt-0.5">{waitingEntries.length} parties waiting</p>
+				</div>
 				<button
 					type="button"
 					onClick={() => setAddOpen(true)}
-					className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-[#e94560] text-white rounded-lg hover:bg-[#d63d56]"
+					className="flex items-center gap-1.5 px-3 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-hover font-medium"
 				>
 					<Plus size={16} /> Add Walk-in
 				</button>
 			</div>
 
-			<div className="flex-1 overflow-auto space-y-2">
+			<div className="flex-1 overflow-auto">
 				{waitingEntries.length === 0 ? (
-					<div className="text-center py-12 text-gray-400">
-						<p className="text-lg">No one waiting</p>
-						<p className="text-sm">Add walk-in parties to the waitlist</p>
+					<div className="flex flex-col items-center justify-center py-16 text-gray-400">
+						<div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+							<UserCheck size={24} className="text-gray-300" />
+						</div>
+						<p className="text-lg font-medium">No one waiting</p>
+						<p className="text-sm mt-1">Add walk-in parties to the waitlist</p>
 					</div>
 				) : (
-					waitingEntries.map((entry, i) => (
-						<WaitlistCard
-							key={entry.id}
-							entry={entry}
-							position={i + 1}
-							onSeat={() => setSeatEntry(entry)}
-							onRemove={() => handleRemove(entry.id)}
-							tick={tick}
-						/>
-					))
+					<div className="space-y-2">
+						{waitingEntries.map((entry, i) => (
+							<WaitlistCard
+								key={entry.id}
+								entry={entry}
+								position={i + 1}
+								onSeat={() => setSeatEntry(entry)}
+								onRemove={() => handleRemove(entry.id)}
+								tick={tick}
+							/>
+						))}
+					</div>
 				)}
 			</div>
 

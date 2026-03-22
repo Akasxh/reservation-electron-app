@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { useReservationStore } from "@/stores/reservationStore";
 import { useTableStore } from "@/stores/tableStore";
 import type { CreateReservationRequest, Reservation, ReservationStatus } from "@shared/types";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, User, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 const STATUS_COLORS: Record<ReservationStatus, string> = {
@@ -70,87 +70,108 @@ function CreateReservationDialog({
 
 	return (
 		<div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-			<form onSubmit={handleSubmit} className="bg-white rounded-xl p-6 w-96 shadow-xl space-y-3">
-				<div className="flex justify-between items-center mb-2">
-					<h3 className="text-lg font-semibold">New Reservation</h3>
-					<button type="button" onClick={onClose}>
-						<X size={18} className="text-gray-400" />
-					</button>
+			<form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-xl w-96 overflow-hidden">
+				{/* Step header */}
+				<div className="bg-gradient-to-r from-accent to-accent-hover px-6 py-4">
+					<h3 className="text-lg font-semibold text-white">New Reservation</h3>
+					<p className="text-sm text-white/70">Fill in the details below</p>
 				</div>
-				<input
-					value={form.customer_name}
-					onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
-					placeholder="Customer name"
-					className="w-full border rounded-lg px-3 py-2 text-sm"
-					required
-				/>
-				<input
-					value={form.phone}
-					onChange={(e) => setForm({ ...form, phone: e.target.value })}
-					placeholder="Phone"
-					className="w-full border rounded-lg px-3 py-2 text-sm"
-					required
-				/>
-				<div className="grid grid-cols-2 gap-3">
-					<div>
-						<label className="text-xs text-gray-500">Party Size</label>
+
+				<div className="p-6 space-y-4">
+					{/* Guest info section */}
+					<div className="space-y-3">
+						<p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Guest Information</p>
 						<input
-							type="number"
-							min={1}
-							value={form.party_size}
-							onChange={(e) => setForm({ ...form, party_size: Number(e.target.value) })}
-							className="w-full border rounded-lg px-3 py-2 text-sm"
+							value={form.customer_name}
+							onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+							placeholder="Customer name"
+							className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent/30 focus:border-accent"
+							required
+						/>
+						<input
+							value={form.phone}
+							onChange={(e) => setForm({ ...form, phone: e.target.value })}
+							placeholder="Phone"
+							className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent/30 focus:border-accent"
+							required
+						/>
+						<div className="grid grid-cols-2 gap-3">
+							<div>
+								<label className="text-xs text-gray-500 font-medium">Party Size</label>
+								<input
+									type="number"
+									min={1}
+									value={form.party_size}
+									onChange={(e) => setForm({ ...form, party_size: Number(e.target.value) })}
+									className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mt-1 focus:ring-2 focus:ring-accent/30 focus:border-accent"
+								/>
+							</div>
+							<div>
+								<label className="text-xs text-gray-500 font-medium">Time</label>
+								<input
+									type="time"
+									value={form.time}
+									onChange={(e) => setForm({ ...form, time: e.target.value })}
+									className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mt-1 focus:ring-2 focus:ring-accent/30 focus:border-accent"
+								/>
+							</div>
+						</div>
+					</div>
+
+					{/* Booking details section */}
+					<div className="space-y-3">
+						<p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Booking Details</p>
+						<div>
+							<label className="text-xs text-gray-500 font-medium">Table (optional)</label>
+							<select
+								value={form.table_id}
+								onChange={(e) => setForm({ ...form, table_id: Number(e.target.value) })}
+								className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mt-1 focus:ring-2 focus:ring-accent/30 focus:border-accent"
+							>
+								<option value={0}>Auto-assign</option>
+								{tables.map((t) => (
+									<option key={t.id} value={t.id}>
+										{t.name} ({t.capacity} seats, {t.zone})
+									</option>
+								))}
+							</select>
+						</div>
+						<div>
+							<label className="text-xs text-gray-500 font-medium">Duration (min)</label>
+							<input
+								type="number"
+								min={30}
+								step={30}
+								value={form.duration_min}
+								onChange={(e) => setForm({ ...form, duration_min: Number(e.target.value) })}
+								className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mt-1 focus:ring-2 focus:ring-accent/30 focus:border-accent"
+							/>
+						</div>
+						<textarea
+							value={form.notes}
+							onChange={(e) => setForm({ ...form, notes: e.target.value })}
+							placeholder="Notes (allergies, preferences...)"
+							className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent/30 focus:border-accent"
+							rows={2}
 						/>
 					</div>
-					<div>
-						<label className="text-xs text-gray-500">Time</label>
-						<input
-							type="time"
-							value={form.time}
-							onChange={(e) => setForm({ ...form, time: e.target.value })}
-							className="w-full border rounded-lg px-3 py-2 text-sm"
-						/>
+
+					<div className="flex gap-2 pt-2">
+						<button
+							type="button"
+							onClick={onClose}
+							className="flex-1 py-2.5 text-sm text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
+						>
+							Cancel
+						</button>
+						<button
+							type="submit"
+							className="flex-1 py-2.5 bg-accent text-white rounded-lg hover:bg-accent-hover text-sm font-medium"
+						>
+							Create Reservation
+						</button>
 					</div>
 				</div>
-				<div>
-					<label className="text-xs text-gray-500">Table (optional)</label>
-					<select
-						value={form.table_id}
-						onChange={(e) => setForm({ ...form, table_id: Number(e.target.value) })}
-						className="w-full border rounded-lg px-3 py-2 text-sm"
-					>
-						<option value={0}>Auto-assign</option>
-						{tables.map((t) => (
-							<option key={t.id} value={t.id}>
-								{t.name} ({t.capacity} seats, {t.zone})
-							</option>
-						))}
-					</select>
-				</div>
-				<div>
-					<label className="text-xs text-gray-500">Duration (min)</label>
-					<input
-						type="number"
-						min={30}
-						step={30}
-						value={form.duration_min}
-						onChange={(e) => setForm({ ...form, duration_min: Number(e.target.value) })}
-						className="w-full border rounded-lg px-3 py-2 text-sm"
-					/>
-				</div>
-				<textarea
-					value={form.notes}
-					onChange={(e) => setForm({ ...form, notes: e.target.value })}
-					placeholder="Notes"
-					className="w-full border rounded-lg px-3 py-2 text-sm"
-					rows={2}
-				/>
-				<button
-					type="submit"
-					className="w-full py-2 bg-[#e94560] text-white rounded-lg hover:bg-[#d63d56] text-sm font-medium"
-				>
-					Create Reservation
-				</button>
 			</form>
 		</div>
 	);
@@ -183,76 +204,90 @@ function ReservationDetailPanel({
 	};
 
 	return (
-		<div className="w-80 border-l border-gray-200 bg-white p-4 overflow-auto">
-			<div className="flex justify-between items-start mb-4">
-				<h3 className="font-semibold text-lg">{reservation.customer_name}</h3>
-				<button type="button" onClick={onClose}>
-					<X size={18} className="text-gray-400" />
-				</button>
-			</div>
-			<div className="space-y-2 text-sm">
-				<p>
-					<span className="text-gray-500">Phone:</span> {reservation.phone}
-				</p>
-				<p>
-					<span className="text-gray-500">Party:</span> {reservation.party_size} people
-				</p>
-				<p>
-					<span className="text-gray-500">Time:</span>{" "}
-					{new Date(reservation.datetime).toLocaleTimeString([], {
-						hour: "2-digit",
-						minute: "2-digit",
-					})}
-				</p>
-				<p>
-					<span className="text-gray-500">Duration:</span> {reservation.duration_min} min
-				</p>
-				<p>
-					<span className="text-gray-500">Table:</span> {table?.name ?? "Unassigned"}
-				</p>
-				{reservation.notes && (
-					<p>
-						<span className="text-gray-500">Notes:</span> {reservation.notes}
-					</p>
-				)}
+		<div className="w-80 border-l border-gray-200 bg-white overflow-auto">
+			{/* Header */}
+			<div className="px-4 py-4 border-b border-gray-100">
+				<div className="flex justify-between items-start mb-2">
+					<h3 className="font-semibold text-lg text-gray-900">{reservation.customer_name}</h3>
+					<button type="button" onClick={onClose}>
+						<X size={18} className="text-gray-400 hover:text-gray-600" />
+					</button>
+				</div>
 				<div
-					className="inline-block px-2 py-1 rounded text-xs font-medium text-white mt-2"
+					className="inline-block px-2.5 py-1 rounded-md text-xs font-medium text-white"
 					style={{ backgroundColor: STATUS_COLORS[reservation.status] }}
 				>
-					{reservation.status}
+					{reservation.status.replace("_", " ")}
 				</div>
 			</div>
+
+			<div className="p-4 space-y-3 text-sm">
+				<div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+					<div className="w-9 h-9 rounded-full bg-accent/10 flex items-center justify-center">
+						<User size={16} className="text-accent" />
+					</div>
+					<div>
+						<p className="font-medium text-gray-900">{reservation.party_size} guests</p>
+						<p className="text-xs text-gray-500">{reservation.phone}</p>
+					</div>
+				</div>
+
+				<div className="space-y-2">
+					<p>
+						<span className="text-gray-500">Time:</span>{" "}
+						<span className="font-medium">
+							{new Date(reservation.datetime).toLocaleTimeString([], {
+								hour: "2-digit",
+								minute: "2-digit",
+							})}
+						</span>
+					</p>
+					<p>
+						<span className="text-gray-500">Duration:</span> {reservation.duration_min} min
+					</p>
+					<p>
+						<span className="text-gray-500">Table:</span>{" "}
+						<span className="font-medium">{table?.name ?? "Unassigned"}</span>
+					</p>
+					{reservation.notes && (
+						<div className="p-2 bg-amber-50 border border-amber-100 rounded-lg text-xs text-amber-700">
+							{reservation.notes}
+						</div>
+					)}
+				</div>
+			</div>
+
 			{reservation.status === "confirmed" && (
-				<div className="mt-4 space-y-2">
+				<div className="p-4 border-t border-gray-100 space-y-2">
 					<button
 						type="button"
 						onClick={() => handleAction("seat")}
-						className="w-full py-2 bg-green-600 text-white rounded-lg text-sm"
+						className="w-full py-2.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700"
 					>
 						Seat Guest
 					</button>
 					<button
 						type="button"
 						onClick={() => handleAction("no_show")}
-						className="w-full py-2 bg-red-500 text-white rounded-lg text-sm"
+						className="w-full py-2 bg-red-50 text-red-600 rounded-lg text-sm hover:bg-red-100"
 					>
 						No-Show
 					</button>
 					<button
 						type="button"
 						onClick={() => handleAction("cancel")}
-						className="w-full py-2 bg-gray-400 text-white rounded-lg text-sm"
+						className="w-full py-2 bg-gray-50 text-gray-500 rounded-lg text-sm hover:bg-gray-100"
 					>
 						Cancel
 					</button>
 				</div>
 			)}
 			{reservation.status === "seated" && (
-				<div className="mt-4">
+				<div className="p-4 border-t border-gray-100">
 					<button
 						type="button"
 						onClick={() => handleAction("complete")}
-						className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm"
+						className="w-full py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
 					>
 						Complete
 					</button>
@@ -310,57 +345,74 @@ export function ReservationsPage() {
 			<div className="flex items-center justify-between mb-4">
 				<h2 className="text-2xl font-bold text-gray-900">Reservations</h2>
 				<div className="flex items-center gap-3">
-					<div className="flex items-center gap-1 bg-white border rounded-lg px-2">
-						<button type="button" onClick={() => navigateDay(-1)} className="p-1">
-							<ChevronLeft size={16} />
+					{/* Date picker */}
+					<div className="flex items-center gap-0 bg-white border border-gray-200 rounded-lg overflow-hidden">
+						<button
+							type="button"
+							onClick={() => navigateDay(-1)}
+							className="p-2 hover:bg-gray-50 border-r border-gray-200"
+						>
+							<ChevronLeft size={16} className="text-gray-500" />
 						</button>
-						<input
-							type="date"
-							value={selectedDate}
-							onChange={(e) => setSelectedDate(e.target.value)}
-							className="text-sm border-none focus:outline-none py-1.5"
-						/>
-						<button type="button" onClick={() => navigateDay(1)} className="p-1">
-							<ChevronRight size={16} />
+						<div className="flex items-center gap-2 px-3">
+							<input
+								type="date"
+								value={selectedDate}
+								onChange={(e) => setSelectedDate(e.target.value)}
+								className="text-sm border-none focus:outline-none py-1.5 font-medium text-gray-700"
+							/>
+							{isToday && (
+								<span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">
+									Today
+								</span>
+							)}
+						</div>
+						<button
+							type="button"
+							onClick={() => navigateDay(1)}
+							className="p-2 hover:bg-gray-50 border-l border-gray-200"
+						>
+							<ChevronRight size={16} className="text-gray-500" />
 						</button>
 					</div>
-					{isToday && (
-						<span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Today</span>
-					)}
+
 					<button
 						type="button"
 						onClick={() => {
 							setPrefill({});
 							setCreateOpen(true);
 						}}
-						className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-[#e94560] text-white rounded-lg hover:bg-[#d63d56]"
+						className="flex items-center gap-1.5 px-3 py-2 text-sm bg-accent text-white rounded-lg hover:bg-accent-hover font-medium"
 					>
 						<Plus size={16} /> New Reservation
 					</button>
 				</div>
 			</div>
 
-			<div className="flex gap-2 mb-3">
+			{/* Status legend */}
+			<div className="flex items-center gap-4 mb-3 bg-white rounded-lg border border-gray-200 px-4 py-2">
 				{(Object.entries(STATUS_COLORS) as [ReservationStatus, string][]).map(([status, color]) => (
-					<div key={status} className="flex items-center gap-1.5 text-xs text-gray-500">
-						<span className="w-3 h-3 rounded" style={{ backgroundColor: color }} />
-						<span className="capitalize">{status}</span>
+					<div key={status} className="flex items-center gap-1.5 text-xs text-gray-600">
+						<span className="w-2.5 h-2.5 rounded" style={{ backgroundColor: color }} />
+						<span className="capitalize">{status.replace("_", " ")}</span>
 					</div>
 				))}
 			</div>
 
-			<div className="flex flex-1 overflow-hidden bg-white rounded-xl border">
+			{/* Grid */}
+			<div className="flex flex-1 overflow-hidden bg-white rounded-xl border border-gray-200">
 				<div className="flex-1 overflow-auto">
 					<div className="min-w-[900px]">
+						{/* Time header */}
 						<div className="flex border-b sticky top-0 bg-white z-10">
-							<div className="w-28 flex-shrink-0 p-2 text-xs font-medium text-gray-500 border-r">
+							<div className="w-28 flex-shrink-0 p-2 text-xs font-semibold text-gray-500 border-r bg-gray-50/80">
 								Table
 							</div>
 							<div className="flex flex-1">
 								{HOURS.map((h) => (
 									<div
 										key={h}
-										className="flex-1 text-center text-xs text-gray-500 p-2 border-r"
+										className="flex-1 text-center text-xs text-gray-500 p-2 border-r bg-gray-50/50 font-medium"
 										style={{ minWidth: 80 }}
 									>
 										{h}:00
@@ -369,9 +421,10 @@ export function ReservationsPage() {
 							</div>
 						</div>
 
+						{/* Table rows */}
 						{tables.map((table) => (
-							<div key={table.id} className="flex border-b hover:bg-gray-50">
-								<div className="w-28 flex-shrink-0 p-2 text-sm font-medium border-r flex items-center">
+							<div key={table.id} className="flex border-b hover:bg-blue-50/30 group">
+								<div className="w-28 flex-shrink-0 p-2 text-sm font-medium border-r flex items-center bg-gray-50/30 group-hover:bg-blue-50/30">
 									{table.name}
 									<span className="ml-1 text-xs text-gray-400">({table.capacity})</span>
 								</div>
@@ -381,15 +434,18 @@ export function ReservationsPage() {
 										return (
 											<div
 												key={slotIdx}
-												className={`flex-1 border-r border-gray-100 min-h-[40px] cursor-pointer hover:bg-blue-50 ${
-													slotIdx % 2 === 0 ? "border-r-gray-200" : ""
+												className={`flex-1 border-r min-h-[44px] cursor-pointer hover:bg-blue-50 ${
+													slotIdx % 2 === 0
+														? "border-r-gray-200"
+														: "border-r-gray-100"
 												}`}
 												style={{ minWidth: 40 }}
 												onClick={() => {
 													if (reservation) {
 														setSelectedReservation(reservation);
 													} else {
-														const hour = HOURS[0] + Math.floor(slotIdx / SLOTS_PER_HOUR);
+														const hour =
+															HOURS[0] + Math.floor(slotIdx / SLOTS_PER_HOUR);
 														const min = (slotIdx % SLOTS_PER_HOUR) * 30;
 														setPrefill({
 															tableId: table.id,
@@ -401,12 +457,13 @@ export function ReservationsPage() {
 											>
 												{reservation && (
 													<div
-														className="h-full rounded-sm px-1 py-0.5 text-xs text-white truncate"
+														className="h-full rounded-md px-1.5 py-1 text-xs text-white truncate flex items-center gap-1 mx-0.5 my-0.5"
 														style={{
 															backgroundColor: STATUS_COLORS[reservation.status],
 														}}
 													>
-														{reservation.customer_name} ({reservation.party_size})
+														<span className="truncate font-medium">{reservation.customer_name}</span>
+														<span className="opacity-75">({reservation.party_size})</span>
 													</div>
 												)}
 											</div>
