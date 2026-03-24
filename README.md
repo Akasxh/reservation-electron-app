@@ -1,8 +1,8 @@
-# RestoPOS — Restaurant Management System
+# RestoPOS
 
-A full-stack restaurant management platform with a **staff desktop app** (Electron) and a **customer-facing web app** (Next.js), powered by a **FastAPI** backend with real-time WebSocket updates.
+**Full-stack restaurant management platform — staff desktop app + customer web app + real-time backend.**
 
-Built from scratch in ~1 hour using multi-agent AI collaboration (15 parallel Claude agents).
+An Electron-based POS system for restaurant staff with a Next.js customer-facing web app, backed by a FastAPI server with WebSocket-powered real-time updates.
 
 ---
 
@@ -27,36 +27,56 @@ Built from scratch in ~1 hour using multi-agent AI collaboration (15 parallel Cl
 ```mermaid
 graph TB
     subgraph Clients
-        Web["<b>Customer Web App</b><br/>Next.js 15 · React 19<br/>Tailwind 4<br/><i>:3000</i>"]
-        Desktop["<b>Staff Desktop App</b><br/>Electron · React 19<br/>Zustand · react-konva<br/><i>Vite</i>"]
+        Web["Customer Web App\nNext.js 15 + React 19\nTailwind 4\n:3000"]
+        Desktop["Staff Desktop App\nElectron + React 19\nZustand + react-konva\nVite"]
     end
 
     subgraph Backend
-        API["<b>FastAPI</b><br/>REST API · /api/v1<br/>Pydantic v2<br/><i>:8000</i>"]
-        WS["<b>Socket.IO</b><br/>Real-time events<br/>/ws"]
-        DB[("SQLite<br/>SQLAlchemy<br/>Alembic")]
+        API["FastAPI\nREST API /api/v1\nPydantic v2\n:8000"]
+        WS["Socket.IO\nReal-time events\n/ws"]
+        DB[("SQLite\nSQLAlchemy\nAlembic")]
     end
 
-    Web -- "REST" --> API
-    Web -. "Socket.IO" .-> WS
-    Desktop -- "REST" --> API
-    Desktop -. "Socket.IO" .-> WS
+    Web -- REST --> API
+    Web -. Socket.IO .-> WS
+    Desktop -- REST --> API
+    Desktop -. Socket.IO .-> WS
     API --> DB
     WS --> DB
-
-    style Web fill:#0f172a,stroke:#38bdf8,color:#e2e8f0
-    style Desktop fill:#0f172a,stroke:#a78bfa,color:#e2e8f0
-    style API fill:#1e293b,stroke:#34d399,color:#e2e8f0
-    style WS fill:#1e293b,stroke:#fbbf24,color:#e2e8f0
-    style DB fill:#1e293b,stroke:#fb923c,color:#e2e8f0
 ```
 
-| Layer | Stack |
-|-------|-------|
-| **Backend** | FastAPI, SQLAlchemy (async), SQLite, python-socketio, Alembic, Pydantic v2 |
-| **Desktop** | Electron 33, React 19, Tailwind 4, Zustand, react-konva, Socket.IO client |
-| **Web** | Next.js 15 (Turbopack), React 19, Tailwind 4, Socket.IO client |
-| **Shared** | `shared/types.ts` — single source of truth for all API types |
+### Order State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Placed: customer submits
+    Placed --> Accepted: staff confirms
+    Accepted --> Preparing: kitchen starts
+    Preparing --> Ready: kitchen done
+    Ready --> Served: staff delivers
+    Served --> [*]
+    Placed --> Cancelled: staff/customer cancels
+    Cancelled --> [*]
+```
+
+### Reservation Flow
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant W as Web App
+    participant API as FastAPI
+    participant WS as Socket.IO
+    participant D as Desktop App
+
+    C->>W: Select date, time, party size
+    W->>API: POST /api/v1/reservations
+    API->>API: Check table availability + overlap
+    API-->>W: Reservation confirmed
+    API->>WS: reservation:created event
+    WS->>D: Real-time notification
+    D->>D: Update calendar view
+```
 
 ---
 
@@ -72,10 +92,10 @@ graph TB
 
 ### Staff Desktop App
 - **Dashboard** — today's reservations, waitlist count, active orders, revenue, peak hours chart
-- **Floor Map** — drag-and-drop table layout with color-coded status (available/reserved/seated/occupied/billing/cleanup)
-- **Reservations** — calendar view with confirm/seat/complete/no-show actions
+- **Floor Map** — drag-and-drop table layout with color-coded status (available / reserved / seated / occupied / billing / cleanup)
+- **Reservations** — calendar view with confirm / seat / complete / no-show actions
 - **Waitlist** — live queue with elapsed time, seat or remove entries
-- **Orders** — kanban board (placed → accepted → preparing → ready → served) with sound notifications
+- **Orders** — kanban board (placed -> accepted -> preparing -> ready -> served) with sound notifications
 - **Menu** — CRUD for categories and items with pricing
 
 ### Backend
@@ -107,7 +127,7 @@ uv run uvicorn app.main:app --reload --port 8000
 ```bash
 cd web
 bun install
-bun run dev    # → http://localhost:3000
+bun run dev    # http://localhost:3000
 ```
 
 ### Staff Desktop App
@@ -128,8 +148,8 @@ All endpoints are under `/api/v1`. See [`docs/ws-events.md`](docs/ws-events.md) 
 | **Tables** | `GET /tables`, `POST /tables`, `PATCH /tables/:id` |
 | **Reservations** | `GET /reservations`, `POST /reservations`, `POST /:id/seat`, `POST /:id/complete`, `POST /:id/cancel` |
 | **Waitlist** | `GET /waitlist`, `POST /waitlist`, `POST /:id/seat`, `POST /:id/remove`, `GET /:id/position` |
-| **Menu** | `GET /menu` (categories + items), `POST /categories`, `POST /items`, `PATCH /items/:id` |
-| **Orders** | `GET /orders`, `POST /orders`, `POST /:id/status`, `POST /:id/cancel`, `GET /:id` |
+| **Menu** | `GET /menu`, `POST /categories`, `POST /items`, `PATCH /items/:id` |
+| **Orders** | `GET /orders`, `POST /orders`, `POST /:id/status`, `POST /:id/cancel` |
 | **Dashboard** | `GET /dashboard/stats` |
 
 ### WebSocket Rooms
@@ -142,30 +162,46 @@ All endpoints are under `/api/v1`. See [`docs/ws-events.md`](docs/ws-events.md) 
 ## Project Structure
 
 ```
+reservation-electron-app/
 ├── backend/
 │   ├── app/
-│   │   ├── models/        # SQLAlchemy models (7 tables)
-│   │   ├── routers/       # FastAPI route handlers
-│   │   ├── schemas/       # Pydantic request/response models
-│   │   ├── ws/            # Socket.IO event handlers
-│   │   └── main.py
-│   ├── alembic/           # database migrations
-│   └── tests/             # 63 pytest tests
+│   │   ├── models/          # SQLAlchemy models (7 tables)
+│   │   ├── routers/         # FastAPI route handlers
+│   │   ├── schemas/         # Pydantic request/response models
+│   │   ├── services/        # Business logic layer
+│   │   ├── ws/              # Socket.IO event handlers
+│   │   ├── main.py
+│   │   └── config.py
+│   ├── alembic/             # Database migrations
+│   ├── tests/               # 63 pytest tests
+│   └── pyproject.toml
 ├── desktop/
 │   └── src/
-│       ├── main/          # Electron main process
-│       └── renderer/
-│           ├── pages/     # 6 page components
-│           ├── stores/    # Zustand stores (5)
-│           └── lib/       # API client, socket, utils
+│       ├── main/            # Electron main process
+│       ├── preload/
+│       └── renderer/        # React pages, Zustand stores
 ├── web/
 │   └── src/
-│       ├── app/           # Next.js routes (menu, checkout, reservations, track)
-│       ├── components/    # UI primitives + feature components
-│       └── lib/           # API client, socket, hooks
-└── shared/
-    └── types.ts           # Shared TypeScript type contract
+│       ├── app/             # Next.js routes (menu, checkout, reservations)
+│       ├── components/
+│       └── lib/             # API client, socket, hooks
+├── shared/
+│   └── types.ts             # Shared TypeScript type contract
+└── docs/
+    └── ws-events.md         # WebSocket events specification
 ```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | FastAPI, SQLAlchemy (async), SQLite, python-socketio, Alembic, Pydantic v2 |
+| **Desktop** | Electron 33, React 19, Tailwind 4, Zustand, react-konva, Socket.IO client |
+| **Web** | Next.js 15 (Turbopack), React 19, Tailwind 4, Socket.IO client |
+| **Shared** | `shared/types.ts` — single source of truth for all API types |
+| **Package Managers** | uv (Python), bun (JavaScript) |
 
 ---
 
@@ -180,29 +216,14 @@ uv run pytest -k "test_order" # run specific tests
 
 ---
 
-## Tech Choices
+## Contributing
 
-| Decision | Rationale |
-|----------|-----------|
-| SQLite | Single-restaurant app, no need for Postgres. Zero-config, embedded. |
-| Socket.IO | Reliable real-time with auto-reconnect, rooms, and fallback transport. |
-| Zustand | Minimal boilerplate state management for React, perfect for desktop app stores. |
-| react-konva | Canvas-based floor map with drag-and-drop, zoom, and custom rendering. |
-| Tailwind 4 | Utility-first CSS with zero config in v4. |
-| uv + bun | Fastest package managers for Python and JS respectively. |
-
----
-
-## How It Was Built
-
-This entire application was built in approximately one hour using **15 parallel Claude Code agents** coordinated by an orchestrator agent:
-
-1. **Orchestrator** — designed shared types, API spec, WebSocket contract, created workstream prompts
-2. **3 build agents** (backend, desktop, web) — implemented full applications in parallel
-3. **10 review agents** — cross-referenced all three codebases for integration mismatches
-4. **3 mapping agents** — pinpointed exact line numbers for all fixes
-5. **3 fix agents** — resolved 31 integration issues across all codebases
-6. **Final verification** — 15-agent sweep confirmed all builds pass and tests green
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/my-feature`
+3. Write tests for new functionality
+4. Ensure all tests pass: `uv run pytest`
+5. Commit with conventional commits
+6. Open a pull request against `main`
 
 ---
 
